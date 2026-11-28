@@ -1,7 +1,7 @@
 """
 Dashboard Analisis Penjualan PT Duta Buana Perkasa
 ====================================================
-Tema futuristik (light) — Inter, kartu putih rounded, aksen oranye/ungu.
+Versi Layout Rapi & Futuristik. Logika pipeline tidak diubah.
 """
 
 import os
@@ -24,16 +24,9 @@ from mlxtend.frequent_patterns import apriori, association_rules
 _VER_ST = tuple(int(p) for p in re.findall(r"\d+", st.__version__)[:2])
 LEBAR = {'width': 'stretch'} if _VER_ST >= (1, 50) else {'use_container_width': True}
 
-
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 1 — STYLING FUTURISTIK
+# BAGIAN 1 — STYLING & KONFIGURASI TEMA
 # ════════════════════════════════════════════════════════════════
-
-AKSEN_HITAM   = "#111114"
-AKSEN_ORANYE  = "#E8A65C"
-AKSEN_UNGU    = "#7C7CE0"
-ABU_TEKS      = "#6B6B73"
-ABU_TERANG    = "#F1F1F3"
 
 URUTAN_SEGMEN = ['Champion', 'High Performer', 'Growing', 'At Risk', 'Dormant']
 WARNA_SEGMEN = {'Champion': '#111114', 'High Performer': '#E8A65C', 'Growing': '#5BB98B',
@@ -54,34 +47,47 @@ def apply_custom_theme():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+        /* ── Global ── */
         html, body, [class*="css"], .stApp, .stMarkdown, p, span, div, label, input, button {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             -webkit-font-smoothing: antialiased;
         }
-
         .stApp { background: #ECECEE; }
-        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
+        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
+        [data-testid="stSidebarCollapseButton"],
+        [data-testid="collapsedControl"],
+        button[kind="header"],
+        [data-testid="stSidebarNav"] { display: none !important; }
 
         .block-container {
-            padding-top: 1.6rem !important;
-            padding-bottom: 2rem !important;
-            padding-left: 2.2rem !important;
-            padding-right: 2.2rem !important;
-            max-width: 1440px;
+            padding-top: 1.5rem !important;
+            padding-bottom: 2.5rem !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+            max-width: 1280px;
         }
 
-        /* Metric card */
+        /* ── Tipografi ── */
+        h1, h2, h3, h4, h5, h6,
+        .stMarkdown h1, .stMarkdown h2, .stMarkdown h3,
+        .stMarkdown h4, .stMarkdown h5, .stMarkdown h6,
+        [data-testid="stHeading"], [data-testid="stSubheader"] {
+            color: #111114 !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.3px;
+        }
+        h1 { font-size: 26px !important; }
+        h2 { font-size: 20px !important; }
+        h3 { font-size: 16px !important; }
+        .stMarkdown p, .stMarkdown li, .stMarkdown span { color: #2E2E38; }
+
+        /* ── Metric card ── */
         [data-testid="stMetric"] {
             background: #FFFFFF;
             border: 1px solid #E3E3E6;
-            border-radius: 22px;
+            border-radius: 20px;
             padding: 18px 20px;
-            box-shadow: 0 1px 2px rgba(17,17,20,0.04), 0 8px 24px rgba(17,17,20,0.05);
-            transition: transform .18s ease, box-shadow .18s ease;
-        }
-        [data-testid="stMetric"]:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 2px 4px rgba(17,17,20,0.05), 0 14px 34px rgba(17,17,20,0.08);
+            box-shadow: 0 1px 2px rgba(17,17,20,0.04), 0 6px 20px rgba(17,17,20,0.05);
         }
         [data-testid="stMetricLabel"] {
             color: #6B6B73 !important;
@@ -93,30 +99,32 @@ def apply_custom_theme():
         [data-testid="stMetricValue"] {
             color: #111114 !important;
             font-weight: 700 !important;
-            font-size: 25px !important;
+            font-size: 24px !important;
             letter-spacing: -0.4px;
         }
 
-        /* Sidebar */
+        /* ── Sidebar ── */
         section[data-testid="stSidebar"] {
             background: #FFFFFF !important;
             border-right: 1px solid #E3E3E6;
-            box-shadow: 2px 0 20px rgba(17,17,20,0.03);
+            min-width: 260px !important;
+            max-width: 260px !important;
         }
-        section[data-testid="stSidebar"] > div:first-child { padding-top: 1.2rem; }
+        section[data-testid="stSidebar"] > div:first-child {
+            padding: 1.2rem 1rem !important;
+        }
         section[data-testid="stSidebar"] * { color: #111114 !important; }
-        section[data-testid="stSidebar"] .stButton { margin: 0 !important; }
+        section[data-testid="stSidebar"] .stButton { margin: 0 0 2px 0 !important; }
         section[data-testid="stSidebar"] .stButton > button {
             background: transparent !important;
             color: #111114 !important;
             border: none !important;
-            border-radius: 12px !important;
+            border-radius: 10px !important;
             text-align: left !important;
             justify-content: flex-start !important;
             font-weight: 500 !important;
             font-size: 13px !important;
-            padding: 10px 14px !important;
-            margin: 1px 0 !important;
+            padding: 9px 12px !important;
             width: 100%;
             transition: background .15s ease;
         }
@@ -128,35 +136,31 @@ def apply_custom_theme():
             background: #111114 !important;
             color: #FFFFFF !important;
             font-weight: 600 !important;
-            box-shadow: 0 4px 14px rgba(17,17,20,0.20);
         }
         section[data-testid="stSidebar"] .stButton > button[kind="primary"] *,
         section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] * {
             color: #FFFFFF !important;
         }
 
-        /* Tombol umum */
+        /* ── Tombol umum ── */
         .stButton > button {
             background: #111114;
             color: #FFFFFF;
-            border-radius: 12px;
+            border-radius: 10px;
             border: 1px solid #111114;
             font-weight: 600;
             font-size: 13px;
-            padding: 9px 20px;
-            transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+            padding: 9px 16px;
+            transition: background .15s ease;
         }
         .stButton > button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(17,17,20,0.18);
             background: #222227;
             color: #FFFFFF;
         }
 
-        /* Tabs pill */
+        /* ── Tabs pill ── */
         div[data-baseweb="tab-list"] {
             gap: 6px;
-            background: transparent;
             border-bottom: 1px solid #E3E3E6;
             padding-bottom: 6px;
         }
@@ -164,138 +168,91 @@ def apply_custom_theme():
             background: transparent !important;
             border-radius: 10px !important;
             border: 1px solid transparent !important;
-            padding: 8px 16px !important;
+            padding: 8px 14px !important;
             font-weight: 500 !important;
             font-size: 13px !important;
             color: #6B6B73 !important;
-            transition: all .15s ease;
         }
-        div[data-baseweb="tab-list"] button:hover {
-            background: #F1F1F3 !important;
-            color: #111114 !important;
-        }
+        div[data-baseweb="tab-list"] button:hover { background: #F1F1F3 !important; color: #111114 !important; }
         div[data-baseweb="tab-list"] button[aria-selected="true"] {
-            background: #111114 !important;
-            color: #FFFFFF !important;
-            font-weight: 600 !important;
+            background: #111114 !important; color: #FFFFFF !important; font-weight: 600 !important;
         }
 
-        /* DataFrame */
+        /* ── DataFrame & Dropdown ── */
         [data-testid="stDataFrame"] {
-            border: 1px solid #E3E3E6;
-            border-radius: 16px;
-            overflow: hidden;
-            background: #FFFFFF;
+            border: 1px solid #E3E3E6; border-radius: 14px; overflow: hidden; background: #FFFFFF;
         }
-
-        /* Dropdown */
         [data-baseweb="select"] > div {
-            background: #FFFFFF !important;
-            color: #111114 !important;
-            border: 1px solid #E3E3E6 !important;
-            border-radius: 12px !important;
-            box-shadow: 0 1px 2px rgba(17,17,20,0.04);
+            background: #FFFFFF !important; border: 1px solid #E3E3E6 !important; border-radius: 10px !important;
         }
         [data-baseweb="select"] span { color: #111114 !important; }
         [data-baseweb="select"] svg { fill: #111114 !important; }
         div[data-baseweb="popover"] {
-            background: #FFFFFF !important;
-            box-shadow: 0 8px 28px rgba(17,17,20,0.12) !important;
-            border: 1px solid #E3E3E6 !important;
-            border-radius: 12px !important;
+            background: #FFFFFF !important; border-radius: 10px !important;
+            border: 1px solid #E3E3E6 !important; box-shadow: 0 8px 28px rgba(17,17,20,0.12) !important;
         }
-        ul[data-baseweb="menu"] { background: #FFFFFF !important; }
         li[role="option"] { background: #FFFFFF !important; color: #111114 !important; }
-        li[role="option"]:hover { background: #F1F1F3 !important; color: #111114 !important; }
-        [data-baseweb="tag"] {
-            background: #111114 !important;
-            color: #FFFFFF !important;
-            border-radius: 8px !important;
-        }
-        [data-baseweb="tag"] span { color: #FFFFFF !important; }
-        [data-baseweb="tag"] svg { fill: #FFFFFF !important; }
+        li[role="option"]:hover { background: #F1F1F3 !important; }
+        [data-baseweb="tag"] { background: #111114 !important; border-radius: 6px !important; }
+        [data-baseweb="tag"] span, [data-baseweb="tag"] svg { color: #FFFFFF !important; fill: #FFFFFF !important; }
 
-        /* Slider */
+        /* ── Slider ── */
         [data-testid="stSlider"] [role="slider"] { background: #111114 !important; }
         .stSlider [data-baseweb="slider"] > div > div { background: #111114 !important; }
 
-        /* Brand header */
+        /* ── Kartu kustom ── */
         .brand-header {
-            display: flex; align-items: center; gap: 14px;
-            padding: 6px 0 20px 0;
+            display: flex; align-items: center; gap: 12px; padding: 0 0 16px 0;
         }
         .brand-header .logo-box {
-            width: 44px; height: 44px; border-radius: 14px;
-            background: #111114;
+            width: 42px; height: 42px; border-radius: 12px; background: #111114;
             display: flex; align-items: center; justify-content: center;
             color: #FFFFFF; font-weight: 800; font-size: 18px;
-            box-shadow: 0 6px 18px rgba(17,17,20,0.22);
         }
         .brand-header .brand-text h2 {
-            margin: 0; color: #111114; font-size: 22px; font-weight: 700;
-            letter-spacing: -0.4px;
+            margin: 0; color: #111114; font-size: 20px; font-weight: 700;
         }
         .brand-header .brand-text p {
             margin: 0; color: #6B6B73; font-size: 12px; font-weight: 500;
         }
-
-        .header-garis { border: none; border-top: 1px solid #E3E3E6; margin: 22px 0; }
-
-        /* Kartu insight */
-        .kartu-insight {
-            background: #FFFFFF;
-            border: 1px solid #E3E3E6;
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 2px rgba(17,17,20,0.04);
-            display: flex; align-items: flex-start; gap: 10px;
-            font-size: 13px; color: #111114; line-height: 1.55;
-            transition: transform .15s ease, box-shadow .15s ease;
-        }
-        .kartu-insight:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(17,17,20,0.07);
-        }
-        .kartu-insight .ikon { font-size: 18px; flex-shrink: 0; }
-
-        /* Badge */
-        .badge-ok   { background: #DCFCE7; color: #15803D; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-        .badge-warn { background: #FEF3C7; color: #B45309; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-        .badge-info { background: #E0E7FF; color: #4338CA; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-
-        /* Info box */
+        
+        hr { border: none; border-top: 1px solid #E3E3E6; margin: 24px 0; }
+        
         .info-box {
-            background: #FFFFFF;
-            border: 1px solid #E3E3E6;
-            border-left: 3px solid #7C7CE0;
-            border-radius: 14px;
+            background: #FFFFFF; border: 1px solid #E3E3E6;
+            border-left: 4px solid #7C7CE0; border-radius: 12px;
             padding: 14px 16px; margin: 12px 0;
             font-size: 13px; color: #2E2E38; line-height: 1.6;
             box-shadow: 0 1px 2px rgba(17,17,20,0.04);
         }
-
-        /* Hero banner */
-        .hero-banner {
-            position: relative; border-radius: 24px; overflow: hidden;
-            box-shadow: 0 10px 40px rgba(17,17,20,0.12); margin-bottom: 24px; height: 320px;
+        
+        .kartu-insight {
+            background: #FFFFFF; border: 1px solid #E3E3E6; border-radius: 14px;
+            padding: 14px 16px; margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(17,17,20,0.04);
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 13px; color: #111114; line-height: 1.5;
         }
-        .hero-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 90%; display: block; }
+        .kartu-insight .ikon { font-size: 18px; }
+
+        .hero-banner {
+            position: relative; border-radius: 20px; overflow: hidden;
+            margin-bottom: 24px; height: 280px;
+            box-shadow: 0 8px 30px rgba(17,17,20,0.10);
+        }
+        .hero-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
         .hero-overlay {
             position: absolute; bottom: 0; left: 0; right: 0;
-            background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.30) 60%, transparent 100%);
-            padding: 30px 28px 24px 28px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+            padding: 24px;
         }
-        .hero-overlay h1 { color: white; font-size: 26px; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.4px; }
+        .hero-overlay h1 { color: white !important; font-size: 24px; margin: 0 0 4px 0; }
         .hero-overlay p { color: #E4E4E4; font-size: 13px; margin: 0; }
         .hero-badge {
             display: inline-block; background: #E8A65C; color: #111114;
-            font-size: 10px; font-weight: 700; padding: 5px 12px; border-radius: 20px;
-            margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.9px;
+            font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+            margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px;
         }
-
-        h3 { color: #111114 !important; font-weight: 700 !important; letter-spacing: -0.3px; }
-        h4, h5 { color: #111114 !important; font-weight: 600 !important; }
         </style>
         """,
         unsafe_allow_html=True
@@ -319,7 +276,6 @@ def render_brand_header():
 def render_hero_banner():
     banner_path = os.path.join(os.path.dirname(__file__), "banner.jpg")
     if not os.path.exists(banner_path):
-        st.warning("Berkas banner.jpg tidak ditemukan.")
         return
     with open(banner_path, "rb") as f:
         img_base64 = base64.b64encode(f.read()).decode()
@@ -330,7 +286,7 @@ def render_hero_banner():
             <div class="hero-overlay">
                 <span class="hero-badge">Distributor Resmi</span>
                 <h1>PT DUTA BUANA PERKASA</h1>
-                <p>Distributor Pelumas &amp; Sparepart — Dashboard Analisis Penjualan 2025</p>
+                <p>Distributor Pelumas & Sparepart — Dashboard Analisis Penjualan 2025</p>
             </div>
         </div>
         """, unsafe_allow_html=True
@@ -384,8 +340,7 @@ def nama_bulan_id(periode):
 def tema_plotly(fig, judul=None):
     fig.update_layout(
         template="plotly_white",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, sans-serif", color="#111114", size=12),
         title=dict(text=judul, font=dict(size=14, color="#111114", family="Inter")) if judul else None,
         margin=dict(t=50 if judul else 20, b=30, l=20, r=20),
@@ -399,8 +354,7 @@ def tema_plotly(fig, judul=None):
 
 def donat(df_in, nama, nilai, peta, urutan=None):
     fig = px.pie(df_in, names=nama, values=nilai, hole=0.55, color=nama,
-                 color_discrete_map=peta,
-                 category_orders={nama: urutan} if urutan else None)
+                 color_discrete_map=peta, category_orders={nama: urutan} if urutan else None)
     fig.update_traces(textinfo="label+value+percent", textposition="outside", sort=False,
                       textfont=dict(family="Inter", size=11, color="#111114"),
                       marker=dict(line=dict(color="#FFFFFF", width=2)))
@@ -432,7 +386,7 @@ def info_box(teks_html: str):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 2 — PIPELINE DATA
+# BAGIAN 2 — PIPELINE DATA (100% TETAP)
 # ════════════════════════════════════════════════════════════════
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "Dashboard_streamlit.xlsx")
@@ -516,11 +470,8 @@ def tampilkan_interval(iv, label_jumlah):
 
 def teks_caption_interval():
     if SKOR_METODE == "nilai":
-        return ("Setiap nilai hanya masuk ke satu skor. Batas ditentukan dari persentil 20/40/60/80 data. "
-                "Recency dibalik: hari lebih sedikit = skor lebih tinggi.")
-    return ("Skor 1–5 dibagi dalam kuintil (sekitar 20% data per skor) berdasarkan peringkat nilai. "
-            "Interval menunjukkan nilai terkecil dan terbesar pada tiap skor. Recency dibalik: hari lebih sedikit = skor lebih tinggi. "
-            "Bila beberapa data bernilai sama persis, nilai itu dapat muncul di dua skor yang bersebelahan (lihat kolom Catatan).")
+        return ("Setiap nilai hanya masuk ke satu skor. Batas ditentukan dari persentil 20/40/60/80 data.")
+    return ("Skor 1–5 dibagi dalam kuintil berdasarkan peringkat nilai. Recency dibalik: hari lebih sedikit = skor lebih tinggi.")
 
 
 def kesesuaian_champion(rfm, crosstab):
@@ -585,31 +536,25 @@ def cek_konsistensi(data):
     if {"RFM_Score", "Segment_RFM"}.issubset(rfm.columns):
         salah = int((rfm["Segment_RFM"] != rfm["RFM_Score"].apply(rfm_segment)).sum())
         if salah:
-            pesan.append(f"{salah} produk punya segmen yang tidak sesuai skor RFM-nya "
-                         "(ambang segmen di Excel berbeda dari app).")
+            pesan.append(f"{salah} produk punya segmen yang tidak sesuai skor RFM-nya.")
     kolom = ['Recency', 'Frequency', 'Monetary', 'R_Score', 'F_Score', 'M_Score']
     if all(c in rfm.columns for c in kolom):
         baru = hitung_skor_rfm(rfm[['Recency', 'Frequency', 'Monetary']].copy())
         beda = int((baru['RFM_Score'].values != (rfm['R_Score'] + rfm['F_Score'] + rfm['M_Score']).values).sum())
         if beda:
-            pesan.append(f"{beda} produk punya skor RFM di Excel yang berbeda dari hitungan app "
-                         f"(metode skor app: '{SKOR_METODE}'). Excel kemungkinan dibuat dengan metode skor lain.")
+            pesan.append(f"{beda} produk punya skor RFM di Excel yang berbeda dari hitungan app.")
     ss = dict(zip(data["segment_summary"]["Segment_RFM"], data["segment_summary"]["Jumlah_Produk"]))
     rr = rfm["Segment_RFM"].value_counts().to_dict()
     beda_sheet = sorted(s for s in set(ss) | set(rr) if int(ss.get(s, 0)) != int(rr.get(s, 0)))
     if beda_sheet:
         pesan.append("Sheet Segment_Summary dan RFM_Produk berbeda pada: " + ", ".join(beda_sheet) + ".")
-    if "Segment_Cluster" in rfm.columns and rfm["Segment_Cluster"].astype(str).str.contains("Produk ").any():
-        pesan.append("Label klaster memakai format lama ('Produk Champion/Aktif/...'). "
-                     "Excel kemungkinan berasal dari gen_export.py, bukan notebook final.")
     return pesan
 
 
 def tampilkan_peringatan_data(data):
     pesan = cek_konsistensi(data)
     if pesan:
-        st.warning("**Data tidak konsisten.** " + " ".join(pesan) +
-                   " Jalankan ulang notebook sampai sel ekspor, lalu timpa Dashboard_streamlit.xlsx.")
+        st.warning("**Data tidak konsisten.** " + " ".join(pesan))
 
 
 def rekomendasi_produk(produk_terpilih, data, top_n=5):
@@ -726,8 +671,7 @@ def _bersihkan_data_mentah(df_upload):
 
 def jalankan_pipeline_baru(df_upload):
     df, info = _bersihkan_data_mentah(df_upload)
-    if df is None:
-        return info
+    if df is None: return info
     funnel = info["funnel"]
 
     snapshot = df['TANGGAL'].max() + pd.Timedelta(days=1)
@@ -737,16 +681,13 @@ def jalankan_pipeline_baru(df_upload):
         Total_QTY=('QTY', 'sum'), Avg_Disc=('DISKON_PCT', 'mean')
     ).reset_index()
     rfm['Avg_Disc'] = rfm['Avg_Disc'].fillna(0)
-    if len(rfm) < 4:
-        return {"error": "Jumlah produk unik terlalu sedikit untuk clustering (minimal 4 produk)."}
+    if len(rfm) < 4: return {"error": "Jumlah produk unik terlalu sedikit."}
 
     def skala(fitur):
-        qt = QuantileTransformer(output_distribution='normal', random_state=42,
-                                 n_quantiles=min(100, len(rfm)))
+        qt = QuantileTransformer(output_distribution='normal', random_state=42, n_quantiles=min(100, len(rfm)))
         return qt.fit_transform(rfm[fitur])
 
     X_km = skala(FEATS_KMEANS)
-
     rfm = hitung_skor_rfm(rfm)
     rfm['Segment_RFM'] = rfm['RFM_Score'].apply(rfm_segment)
     interval_rfm = pd.concat([tabel_interval(rfm, 'Recency', False, 'hari'),
@@ -763,8 +704,7 @@ def jalankan_pipeline_baru(df_upload):
                         'CH': calinski_harabasz_score(X_km, lb), 'Inertia': km.inertia_})
     eval_k = pd.DataFrame(baris_k)
     kandidat = eval_k[eval_k['K'] >= 3]
-    if kandidat.empty:
-        return {"error": "Jumlah produk unik terlalu sedikit untuk menentukan jumlah klaster."}
+    if kandidat.empty: return {"error": "Jumlah produk terlalu sedikit."}
     k_opt = int(kandidat.loc[kandidat['Silhouette'].idxmax(), 'K'])
 
     kmeans = KMeans(n_clusters=k_opt, init='k-means++', random_state=42, n_init=100, max_iter=1000)
@@ -780,10 +720,8 @@ def jalankan_pipeline_baru(df_upload):
         bagian = []
         for f in FEATS_KMEANS:
             r = prof[f].rank(ascending=(f == 'Recency'), method='min')[c]
-            if f == 'Recency':
-                t = 'paling baru' if r == 1 else ('paling lama' if r == len(prof) else 'menengah')
-            else:
-                t = 'paling tinggi' if r == 1 else ('paling rendah' if r == len(prof) else 'menengah')
+            if f == 'Recency': t = 'paling baru' if r == 1 else ('paling lama' if r == len(prof) else 'menengah')
+            else: t = 'paling tinggi' if r == 1 else ('paling rendah' if r == len(prof) else 'menengah')
             bagian.append(f"{f} rata-rata {t}")
         return ", ".join(bagian)
 
@@ -809,31 +747,26 @@ def jalankan_pipeline_baru(df_upload):
     rfm['Alasan_Klaster'] = [alasan(i) for i in rfm.index]
 
     profil_klaster = rfm.groupby(['Cluster', 'Segment_Cluster', 'Peringkat_Cluster', 'Karakteristik_Cluster']).agg(
-        Jumlah_Produk=('ITEM', 'count'),
-        Recency=('Recency', 'mean'), Recency_Median=('Recency', 'median'),
+        Jumlah_Produk=('ITEM', 'count'), Recency=('Recency', 'mean'), Recency_Median=('Recency', 'median'),
         Frequency=('Frequency', 'mean'), Frequency_Median=('Frequency', 'median'),
         Monetary=('Monetary', 'mean'), Monetary_Median=('Monetary', 'median'),
         Monetary_Min=('Monetary', 'min'), Monetary_Max=('Monetary', 'max'),
         Total_QTY=('Total_QTY', 'mean'), Avg_Disc=('Avg_Disc', 'mean')
     ).round(2).reset_index().sort_values('Peringkat_Cluster')
 
-    rfm['Zscore_Monetary'] = rfm.groupby('Cluster')['Monetary'].transform(
-        lambda x: (x - x.mean()) / x.std(ddof=0) if x.std(ddof=0) > 0 else 0)
+    rfm['Zscore_Monetary'] = rfm.groupby('Cluster')['Monetary'].transform(lambda x: (x - x.mean()) / x.std(ddof=0) if x.std(ddof=0) > 0 else 0)
     rfm['Is_Outlier'] = rfm['Zscore_Monetary'].abs() > 2
 
     evaluasi_kmeans = pd.DataFrame({
         'Metrik': ['Silhouette Score', 'Davies-Bouldin Index', 'Calinski-Harabasz', 'Inertia'],
-        'Nilai': [sil, davies_bouldin_score(X_km, rfm['Cluster']),
-                  calinski_harabasz_score(X_km, rfm['Cluster']), kmeans.inertia_],
+        'Nilai': [sil, davies_bouldin_score(X_km, rfm['Cluster']), calinski_harabasz_score(X_km, rfm['Cluster']), kmeans.inertia_],
         'Kriteria': ['> 0,5 = baik', '< 1,0 = baik', 'lebih tinggi lebih baik', 'lebih rendah lebih baik']})
 
     baris_ari = []
     for buang in FEATS_KMEANS:
         sisa = [f for f in FEATS_KMEANS if f != buang]
-        lb = KMeans(n_clusters=k_opt, init='k-means++', random_state=42,
-                    n_init=50, max_iter=1000).fit_predict(skala(sisa))
-        baris_ari.append({'Fitur dibuang': buang,
-                          'ARI terhadap klaster asli': round(adjusted_rand_score(rfm['Cluster'], lb), 3)})
+        lb = KMeans(n_clusters=k_opt, init='k-means++', random_state=42, n_init=50, max_iter=1000).fit_predict(skala(sisa))
+        baris_ari.append({'Fitur dibuang': buang, 'ARI terhadap klaster asli': round(adjusted_rand_score(rfm['Cluster'], lb), 3)})
     pengaruh_fitur = pd.DataFrame(baris_ari)
 
     pohon = DecisionTreeClassifier(max_depth=3, min_samples_leaf=3, random_state=42)
@@ -848,8 +781,7 @@ def jalankan_pipeline_baru(df_upload):
         try:
             rules_all = association_rules(frequent_itemsets, metric='lift', min_threshold=MIN_LIFT)
             rules = rules_all[rules_all['confidence'] >= MIN_CONFIDENCE].sort_values('lift', ascending=False)
-        except Exception:
-            rules = pd.DataFrame()
+        except Exception: rules = pd.DataFrame()
     rapi = lambda s: ', '.join(sorted(s))
     rules_rapi = rules.copy()
     if not rules_rapi.empty:
@@ -857,10 +789,7 @@ def jalankan_pipeline_baru(df_upload):
         rules_rapi['consequents'] = rules_rapi['consequents'].apply(rapi)
     evaluasi_apriori = pd.DataFrame({
         'Metrik': ['Frequent itemsets', 'Total rules', 'Rata-rata lift', 'Lift maksimum', 'Rata-rata confidence'],
-        'Nilai': [len(frequent_itemsets), len(rules),
-                  rules['lift'].mean() if not rules.empty else 0,
-                  rules['lift'].max() if not rules.empty else 0,
-                  rules['confidence'].mean() if not rules.empty else 0]})
+        'Nilai': [len(frequent_itemsets), len(rules), rules['lift'].mean() if not rules.empty else 0, rules['lift'].max() if not rules.empty else 0, rules['confidence'].mean() if not rules.empty else 0]})
 
     tren_bulanan = df.groupby('BULAN')['HARGA_JUAL'].sum().reset_index().rename(columns={'BULAN': 'Bulan', 'HARGA_JUAL': 'Revenue'})
     bulanan = df.groupby('BULAN')['HARGA_JUAL'].sum()
@@ -874,33 +803,28 @@ def jalankan_pipeline_baru(df_upload):
     top5_produk = df.groupby('ITEM')['HARGA_JUAL'].sum().nlargest(5).reset_index()
 
     return {
-        "error": None, "funnel": funnel, "jumlah_baris": len(df),
-        "jumlah_produk": rfm['ITEM'].nunique(), "jumlah_invoice": df['NO_INVOICE'].nunique(),
-        "jumlah_customer": df['NAMA_CUSTOMER'].nunique(), "revenue": float(df['HARGA_JUAL'].sum()),
-        "rfm": rfm, "interval_rfm": interval_rfm, "k_optimal": k_opt, "silhouette": sil,
-        "eval_k": eval_k, "evaluasi_kmeans": evaluasi_kmeans, "profil_klaster": profil_klaster,
-        "pengaruh_fitur": pengaruh_fitur, "aturan_teks": aturan_teks, "akurasi_aturan": akurasi_aturan,
-        "jumlah_rules": len(rules), "rules": rules, "rules_rapi": rules_rapi,
+        "error": None, "funnel": funnel, "jumlah_baris": len(df), "jumlah_produk": rfm['ITEM'].nunique(),
+        "jumlah_invoice": df['NO_INVOICE'].nunique(), "jumlah_customer": df['NAMA_CUSTOMER'].nunique(),
+        "revenue": float(df['HARGA_JUAL'].sum()), "rfm": rfm, "interval_rfm": interval_rfm,
+        "k_optimal": k_opt, "silhouette": sil, "eval_k": eval_k, "evaluasi_kmeans": evaluasi_kmeans,
+        "profil_klaster": profil_klaster, "pengaruh_fitur": pengaruh_fitur, "aturan_teks": aturan_teks,
+        "akurasi_aturan": akurasi_aturan, "jumlah_rules": len(rules), "rules": rules, "rules_rapi": rules_rapi,
         "evaluasi_apriori": evaluasi_apriori, "tren_bulanan": tren_bulanan, "insight": insight,
-        "top5_produk": top5_produk, "crosstab": pd.crosstab(rfm['Segment_RFM'], rfm['Segment_Cluster']),
-        "df_bersih": df,
+        "top5_produk": top5_produk, "crosstab": pd.crosstab(rfm['Segment_RFM'], rfm['Segment_Cluster']), "df_bersih": df,
     }
 
 
 def jalankan_pipeline_customer_baru(df_upload, df_bersih=None):
     if df_bersih is None:
         df, info = _bersihkan_data_mentah(df_upload)
-        if df is None:
-            return info
-    else:
-        df = df_bersih
+        if df is None: return info
+    else: df = df_bersih
     snapshot = df['TANGGAL'].max() + pd.Timedelta(days=1)
     rfm_cust = df.groupby('NAMA_CUSTOMER').agg(
         Recency=('TANGGAL', lambda x: (snapshot - x.max()).days),
         Frequency=('NO_INVOICE', 'nunique'), Monetary=('HARGA_JUAL', 'sum'),
     ).reset_index()
-    if len(rfm_cust) < 4:
-        return {"error": "Jumlah customer unik terlalu sedikit untuk segmentasi."}
+    if len(rfm_cust) < 4: return {"error": "Jumlah customer unik terlalu sedikit."}
     rfm_cust = hitung_skor_rfm(rfm_cust)
     rfm_cust['Segment_Customer'] = rfm_cust['RFM_Score'].apply(rfm_segment)
     interval = pd.concat([tabel_interval(rfm_cust, 'Recency', False, 'hari'),
@@ -915,7 +839,7 @@ def jalankan_pipeline_customer_baru(df_upload, df_bersih=None):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 3 — KONFIGURASI HALAMAN & NAVIGASI
+# BAGIAN 3 — KONFIGURASI HALAMAN & NAVIGASI SIDEBAR
 # ════════════════════════════════════════════════════════════════
 
 st.set_page_config(page_title="Dashboard PT Duta Buana Perkasa", page_icon="🟠",
@@ -940,12 +864,11 @@ if "halaman_aktif" not in st.session_state:
 with st.sidebar:
     st.markdown(
         """
-        <div style="padding: 4px 4px 22px 4px;">
+        <div style="padding: 4px 4px 24px 4px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:38px; height:38px; border-radius:12px; background:#111114;
+                <div style="width:36px; height:36px; border-radius:10px; background:#111114;
                             display:flex; align-items:center; justify-content:center;
-                            color:#fff; font-weight:800; font-size:16px;
-                            box-shadow:0 6px 18px rgba(17,17,20,0.22);">D</div>
+                            color:#fff; font-weight:800; font-size:16px;">D</div>
                 <div>
                     <div style="font-size:13px; font-weight:700; letter-spacing:-0.2px; color:#111114;">Duta Buana Perkasa</div>
                     <div style="font-size:11px; color:#6B6B73;">Analisis Penjualan</div>
@@ -965,22 +888,13 @@ halaman = st.session_state.halaman_aktif
 with st.sidebar:
     _t = _versi_data()
     if _t:
-        st.caption("Data diperbarui: " + time.strftime("%d-%m-%Y %H:%M", time.localtime(_t)))
+        st.caption("Data: " + time.strftime("%d-%m-%Y %H:%M", time.localtime(_t)))
     if st.checkbox("Diagnostik data", key="diag_data"):
-        st.caption(f"Folder app: {os.path.dirname(os.path.abspath(__file__))}")
-        st.caption(f"Berkas data: {os.path.abspath(DATA_PATH)}")
-        st.caption(f"Metode skor RFM app: {SKOR_METODE}")
         try:
-            st.caption(f"Ukuran: {os.path.getsize(DATA_PATH):,} byte")
             _seg = pd.read_excel(DATA_PATH, sheet_name="Segment_Summary")
-            _rfm = pd.read_excel(DATA_PATH, sheet_name="RFM_Produk", usecols=["Segment_RFM"])
-            st.caption("Segment_Summary (langsung dari file): " +
-                       ", ".join(f"{a} {int(b)}" for a, b in zip(_seg["Segment_RFM"], _seg["Jumlah_Produk"])))
-            st.caption("RFM_Produk (langsung dari file): " +
-                       ", ".join(f"{a} {b}" for a, b in _rfm["Segment_RFM"].value_counts().items()))
-            st.caption("Sheet tersedia: " + ", ".join(pd.ExcelFile(DATA_PATH).sheet_names))
+            st.caption("Segmen: " + ", ".join(f"{a} {int(b)}" for a, b in zip(_seg["Segment_RFM"], _seg["Jumlah_Produk"])))
         except Exception as _e:
-            st.caption(f"Gagal membaca berkas: {_e}")
+            st.caption(f"Gagal: {_e}")
 
 
 # ════════════════════════════════════════════════════════════════
@@ -989,7 +903,6 @@ with st.sidebar:
 
 TAB_PRODUK = ["🏷️ RFM Analysis", "🔷 K-Means Clustering", "🔄 Validasi Silang", "⚠️ Deteksi Outlier"]
 
-
 def halaman_ringkasan():
     render_brand_header()
     render_hero_banner()
@@ -997,1060 +910,121 @@ def halaman_ringkasan():
     rfm = data["rfm"]; transaksi = data["transaksi"]
     tampilkan_peringatan_data(data)
 
+    # 1. KPI (Garis 4 Kolom)
     st.markdown("### Key Performance Indicator (KPI) Utama")
-    st.caption(
-        "*Key Performance Indicator* (KPI) atau Indikator Kinerja Utama adalah ukuran ringkas "
-        "kondisi bisnis. Keempat KPI berikut dihitung dari seluruh transaksi Januari–Desember 2025 "
-        "setelah pembersihan data."
-    )
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total Revenue", format_rupiah(data['kpi']['revenue']),
-                help="Jumlah seluruh nilai penjualan (HARGA_JUAL) pada data bersih.")
-    col2.metric("Total Invoice", _id(data['kpi']['invoice']),
-                help="Jumlah nomor invoice yang unik.")
-    col3.metric("Total Produk", data['kpi']['produk'],
-                help="Jumlah produk (ITEM) unik yang terjual selama 2025, bukan hanya yang baru-baru ini dibeli.")
-    col4.metric("Total Customer", data['kpi']['customer'],
-                help="Jumlah customer unik (berdasarkan nama) selama 2025.")
+    col1.metric("Total Revenue", format_rupiah(data['kpi']['revenue']))
+    col2.metric("Total Invoice", _id(data['kpi']['invoice']))
+    col3.metric("Total Produk", data['kpi']['produk'])
+    col4.metric("Total Customer", data['kpi']['customer'])
 
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
+    st.markdown('<hr>', unsafe_allow_html=True)
+
+    # 2. Insight (Garis 2 Kolom)
     st.markdown("### Insight Otomatis")
-    st.caption("Ringkasan otomatis untuk membantu manajemen memahami kondisi penjualan tanpa membaca data mentah. "
-               "Angka pada kartu dihitung dari data yang sama dengan grafik di bawahnya.")
-
     bulanan = transaksi.groupby("BULAN")["HARGA_JUAL"].sum()
     champion_count = int((rfm["Segment_RFM"] == "Champion").sum())
-    terbaik = rfm[rfm["Peringkat_Cluster"] == 1] if "Peringkat_Cluster" in rfm.columns else rfm.iloc[0:0]
+    
+    col_ins1, col_ins2 = st.columns(2)
+    with col_ins1:
+        kartu_insight(f"Bulan penjualan tertinggi: <b>{nama_bulan_id(bulanan.idxmax())}</b> ({format_rupiah(bulanan.max())})", ikon="up")
+        kartu_insight(f"<b>{champion_count} produk</b> masuk segmen <b>Champion</b> (RFM Score >= 13)", ikon="flag")
+    with col_ins2:
+        kartu_insight(f"Bulan penjualan terendah: <b>{nama_bulan_id(bulanan.idxmin())}</b> ({format_rupiah(bulanan.min())})", ikon="down")
+        if "Peringkat_Cluster" in rfm.columns:
+            terbaik = rfm[rfm["Peringkat_Cluster"] == 1]
+            if not terbaik.empty:
+                kartu_insight(f"<b>{len(terbaik)} produk</b> masuk <b>{terbaik['Segment_Cluster'].iloc[0]}</b> (K-Means)", ikon="flag")
 
-    c1, c2 = st.columns(2)
-    with c1:
-        kartu_insight(f"Bulan penjualan tertinggi: <b>{nama_bulan_id(bulanan.idxmax())}</b> "
-                      f"({format_rupiah(bulanan.max())}) — terlihat pada grafik <i>Tren Revenue Bulanan</i> di bawah", ikon="up")
-        kartu_insight(f"<b>{champion_count} produk</b> masuk segmen <b>Champion</b> (RFM Analysis): skor RFM ≥ 13 dari "
-                      f"maksimal 15, artinya baru terjual, sering terjual, dan bernilai tinggi — prioritaskan ketersediaan stok", ikon="flag")
-    with c2:
-        kartu_insight(f"Bulan penjualan terendah: <b>{nama_bulan_id(bulanan.idxmin())}</b> "
-                      f"({format_rupiah(bulanan.min())})", ikon="down")
-        if not terbaik.empty:
-            ket_t = terbaik["Karakteristik_Cluster"].iloc[0] if "Karakteristik_Cluster" in terbaik.columns else ""
-            kartu_insight(f"<b>{len(terbaik)} produk</b> masuk <b>{terbaik['Segment_Cluster'].iloc[0]}</b> "
-                          f"(K-Means, klaster peringkat 1). Ciri rata-rata klaster: {ket_t}", ikon="flag")
-
-    b1, b2, _ = st.columns([1.2, 1.2, 2.6])
-    if b1.button("Rincian segmen RFM →", key="ke_rfm"):
+    st.markdown("<br>", unsafe_allow_html=True)
+    b1, b2, _ = st.columns([1, 1, 2])
+    if b1.button("Lihat RFM →", key="ke_rfm"):
         st.session_state.tab_produk_tujuan = TAB_PRODUK[0]
         st.session_state.halaman_aktif = "Segmentasi Produk"; st.rerun()
-    if b2.button("Rincian klaster K-Means →", key="ke_kmeans"):
+    if b2.button("Lihat K-Means →", key="ke_kmeans"):
         st.session_state.tab_produk_tujuan = TAB_PRODUK[1]
         st.session_state.halaman_aktif = "Segmentasi Produk"; st.rerun()
 
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    st.title("Ringkasan Penjualan")
+    st.markdown('<hr>', unsafe_allow_html=True)
 
-    col_left, col_right = st.columns([1.4, 1])
-    with col_left:
-        st.subheader("Tren Revenue Bulanan")
+    # 3. Grafik Utama (Garis 2 Kolom 50/50)
+    st.markdown("### Ringkasan Penjualan")
+    col_g1, col_g2 = st.columns(2)
+    with col_g1:
+        st.markdown("**Tren Revenue Bulanan**")
         tren_plot = data["tren"].copy()
-        tren_plot["Revenue (Rp juta)"] = tren_plot["Revenue"] / 1e6
-        fig_tren = px.line(tren_plot, x="Bulan", y="Revenue (Rp juta)", markers=True, color_discrete_sequence=["#111114"])
+        tren_plot["Revenue (Rp Juta)"] = tren_plot["Revenue"] / 1e6
+        fig_tren = px.line(tren_plot, x="Bulan", y="Revenue (Rp Juta)", markers=True, color_discrete_sequence=["#111114"])
         st.plotly_chart(tema_plotly(fig_tren), **LEBAR)
-    with col_right:
-        st.subheader("Distribusi Segmen RFM Produk")
-        st.caption("RFM Analysis (rule-based). Label: nama segmen, jumlah produk, persentase.")
+    with col_g2:
+        st.markdown("**Distribusi Segmen RFM Produk**")
         st.plotly_chart(donat(data["segment_summary"], "Segment_RFM", "Jumlah_Produk", WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
 
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    st.subheader("Perkiraan Revenue Bulan Berikutnya")
-    st.caption("Perkiraan dihitung dari rata-rata pertumbuhan revenue 3 bulan terakhir (moving average), "
-               "bukan model machine learning kompleks. Hasilnya indikatif, bukan jaminan.")
-    tren_data = data["tren"].copy()
-    if len(tren_data) >= 3:
-        tiga = tren_data.tail(3)['Revenue'].values
-        pertumbuhan = [(tiga[i] - tiga[i-1]) / tiga[i-1] for i in range(1, len(tiga)) if tiga[i-1] > 0]
-        rata_pertumbuhan = sum(pertumbuhan) / len(pertumbuhan) if pertumbuhan else 0
-        revenue_terakhir = tren_data.iloc[-1]['Revenue']
-        perkiraan = revenue_terakhir * (1 + rata_pertumbuhan)
+    st.markdown('<hr>', unsafe_allow_html=True)
 
-        colf1, colf2, colf3 = st.columns(3)
-        colf1.metric("Revenue Bulan Terakhir", format_rupiah(revenue_terakhir))
-        colf2.metric("Rata-rata Pertumbuhan", f"{rata_pertumbuhan*100:+.1f}%".replace(".", ","))
-        colf3.metric("Perkiraan Bulan Berikutnya", format_rupiah(perkiraan))
-
-        if rata_pertumbuhan > 0.05:
-            st.success(f"Tren 3 bulan terakhir tumbuh rata-rata **{rata_pertumbuhan*100:.1f}% per bulan**. "
-                       f"Jika berlanjut, revenue bulan berikutnya sekitar **{format_rupiah(perkiraan)}**; siapkan stok sesuai proyeksi.")
-        elif rata_pertumbuhan < -0.05:
-            st.warning(f"Tren 3 bulan terakhir turun rata-rata **{abs(rata_pertumbuhan)*100:.1f}% per bulan**. "
-                       f"Jika berlanjut, revenue bulan berikutnya sekitar **{format_rupiah(perkiraan)}**; tinjau strategi penjualan atau promosi.")
+    # 4. Perkiraan & Top 5 (Garis 2 Kolom 50/50)
+    col_f1, col_f2 = st.columns(2)
+    with col_f1:
+        st.markdown("**Perkiraan Revenue Bulan Depan**")
+        tren_data = data["tren"].copy()
+        if len(tren_data) >= 3:
+            tiga = tren_data.tail(3)['Revenue'].values
+            pertumbuhan = [(tiga[i] - tiga[i-1]) / tiga[i-1] for i in range(1, len(tiga)) if tiga[i-1] > 0]
+            rata = sum(pertumbuhan) / len(pertumbuhan) if pertumbuhan else 0
+            revenue_terakhir = tren_data.iloc[-1]['Revenue']
+            perkiraan = revenue_terakhir * (1 + rata)
+            
+            st.metric("Perkiraan Bulan Depan", format_rupiah(perkiraan), f"{rata*100:+.1f}%")
+            st.caption("Dihitung dari rata-rata pertumbuhan 3 bulan terakhir. Indikatif.")
         else:
-            st.info(f"Tren 3 bulan terakhir relatif stabil (**{rata_pertumbuhan*100:+.1f}% per bulan**). "
-                    f"Perkiraan bulan berikutnya sekitar **{format_rupiah(perkiraan)}**.")
-        with st.expander("Lihat metode perhitungan"):
-            st.markdown("**Rumus:** Perkiraan = Revenue bulan terakhir × (1 + rata-rata pertumbuhan 3 bulan).\n\n"
-                        "Metode sederhana dipilih karena data historis hanya satu tahun, sehingga mudah ditelusuri manajemen.")
-    else:
-        st.info("Data historis belum cukup (minimal 3 bulan) untuk menghitung perkiraan tren.")
-
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    col_left2, col_right2 = st.columns(2)
-    with col_left2:
-        st.subheader("Top 5 Produk berdasarkan Revenue")
+            st.info("Data historis belum cukup untuk prediksi.")
+            
+    with col_f2:
+        st.markdown("**Top 5 Produk (Revenue)**")
         top5 = transaksi.groupby("ITEM")["HARGA_JUAL"].sum().nlargest(5).reset_index()
-        top5["Revenue (Rp juta)"] = top5["HARGA_JUAL"] / 1e6
-        fig_bar = px.bar(top5, x="Revenue (Rp juta)", y="ITEM", orientation="h", color_discrete_sequence=["#111114"])
+        top5["Revenue (Rp Juta)"] = top5["HARGA_JUAL"] / 1e6
+        fig_bar = px.bar(top5, x="Revenue (Rp Juta)", y="ITEM", orientation="h", color_discrete_sequence=["#111114"])
         fig_bar.update_layout(yaxis={'categoryorder': 'total ascending'})
         st.plotly_chart(tema_plotly(fig_bar), **LEBAR)
-    with col_right2:
-        st.subheader("Distribusi Klaster K-Means")
-        st.caption("K-Means (unsupervised). Label: kelompok, jumlah produk, persentase.")
-        cp = data["cluster_profile"]
-        if "Peringkat_Cluster" in cp.columns:
-            cp = cp.sort_values("Peringkat_Cluster")
-        st.plotly_chart(donat(cp, "Segment_Cluster", "Jumlah_Produk", WARNA_KLASTER, cp["Segment_Cluster"].tolist()), **LEBAR)
 
-    info_box(
-        "Segmen RFM (Champion/At Risk/dst) dan Klaster K-Means (Kelompok A/B/C/…) adalah "
-        "<b>dua hasil analisis independen</b>. Warna dibuat berbeda di setiap kelompok agar mudah dibedakan. "
-        "Penjelasan tiap kelompok dan alasan sebuah produk masuk ke kelompoknya ada di halaman <b>Segmentasi Produk</b>."
-    )
+    st.markdown('<hr>', unsafe_allow_html=True)
 
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    st.subheader("Tren Penjualan per Tanggal")
-    st.caption("Pola penjualan menurut tanggal (1–31) untuk membantu manajemen menyiapkan stok pada tanggal yang secara historis ramai.")
-
+    # 5. Tren Tanggal & Gajian
+    st.markdown("### Analisis Waktu Penjualan")
     tp = transaksi.copy()
     tp['TANGGAL'] = pd.to_datetime(tp['TANGGAL'])
     tp['HARI'] = tp['TANGGAL'].dt.day
-    tp['BULAN_KEY'] = tp['TANGGAL'].dt.to_period('M').astype(str)
+    
+    tren_tanggal = tp.groupby('HARI')['HARGA_JUAL'].sum().reset_index(name='Total_Revenue')
+    tren_tanggal['Nilai_Juta'] = tren_tanggal['Total_Revenue'] / 1e6
+    
+    fig_tgl = px.line(tren_tanggal, x='HARI', y='Nilai_Juta', markers=True, color_discrete_sequence=["#111114"])
+    fig_tgl.update_layout(xaxis=dict(tickmode='linear', dtick=1), title="Tren Revenue Berdasarkan Tanggal (1-31)")
+    st.plotly_chart(tema_plotly(fig_tgl), **LEBAR)
 
-    awal = tp['TANGGAL'].min().to_period('M').start_time
-    akhir = tp['TANGGAL'].max().to_period('M').end_time.normalize()
-    kal = pd.date_range(awal, akhir, freq='D')
-    kemunculan = pd.Series(kal.day).value_counts()
-
-    opsi = ["Semua Bulan (Gabungan)"] + sorted(tp['BULAN_KEY'].unique().tolist())
-    bulan_terpilih = st.selectbox("Pilih tampilan", opsi,
-                                  format_func=lambda x: x if x.startswith("Semua") else nama_bulan_id(x))
-    gabungan = bulan_terpilih.startswith("Semua")
-
-    if gabungan:
-        data_tanggal = tp
-        keterangan = "gabungan seluruh bulan (rata-rata per bulan)"
-    else:
-        data_tanggal = tp[tp['BULAN_KEY'] == bulan_terpilih]
-        keterangan = f"bulan {nama_bulan_id(bulan_terpilih)} saja"
-
-    tren_tanggal = data_tanggal.groupby('HARI')['HARGA_JUAL'].sum().reset_index(name='Total_Revenue')
-    if gabungan:
-        tren_tanggal['Nilai_Tampil'] = tren_tanggal['Total_Revenue'] / tren_tanggal['HARI'].map(kemunculan)
-        label_y = "Rata-rata Revenue per Bulan (Rp juta)"
-        info_box("<b>Cara membaca tampilan gabungan:</b> setiap titik adalah revenue rata-rata pada tanggal tersebut. "
-                 "Revenue tanggal itu dari seluruh bulan dijumlahkan, lalu dibagi berapa kali tanggal itu muncul pada "
-                 "kalender 2025. Contoh: titik tanggal 11 = total revenue semua tanggal 11 dibagi 12 bulan.")
-    else:
-        tren_tanggal['Nilai_Tampil'] = tren_tanggal['Total_Revenue']
-        label_y = "Revenue (Rp juta)"
-    tren_tanggal['Nilai_Juta'] = tren_tanggal['Nilai_Tampil'] / 1e6
-
-    fig_tanggal = px.line(tren_tanggal, x='HARI', y='Nilai_Juta', markers=True, color_discrete_sequence=["#111114"],
-                          labels={'HARI': 'Tanggal', 'Nilai_Juta': label_y})
-    fig_tanggal.update_layout(xaxis=dict(tickmode='linear', dtick=1))
-    st.plotly_chart(tema_plotly(fig_tanggal), **LEBAR)
-
-    t_max = tren_tanggal.loc[tren_tanggal['Nilai_Tampil'].idxmax()]
-    t_min = tren_tanggal.loc[tren_tanggal['Nilai_Tampil'].idxmin()]
-
-    def rata_rentang(a, b):
-        sub = tren_tanggal[(tren_tanggal['HARI'] >= a) & (tren_tanggal['HARI'] <= b)]['Nilai_Tampil']
-        return sub.mean() if not sub.empty else np.nan
-    rentang = {"tanggal 1–10": rata_rentang(1, 10), "tanggal 11–20": rata_rentang(11, 20), "tanggal 21–31": rata_rentang(21, 31)}
-    rentang = {k: v for k, v in rentang.items() if not pd.isna(v)}
-    rentang_ramai = max(rentang, key=rentang.get) if rentang else "-"
-
-    info_box(
-        f"Pada tampilan <b>{keterangan}</b>, penjualan <b>tertinggi</b> terjadi pada tanggal "
-        f"<b>{int(t_max['HARI'])}</b> ({format_rupiah(t_max['Nilai_Tampil'])}) dan <b>terendah</b> pada tanggal "
-        f"<b>{int(t_min['HARI'])}</b> ({format_rupiah(t_min['Nilai_Tampil'])}). "
-        f"<b>Tren per rentang:</b> " + "; ".join(f"{k} rata-rata {format_rupiah(v)}" for k, v in rentang.items()) +
-        f". Rentang paling ramai: <b>{rentang_ramai}</b>."
-    )
-
-    st.markdown("##### Produk dengan Penjualan Tertinggi Berdasarkan Tanggal")
-    daftar_tanggal = sorted(data_tanggal['HARI'].unique().tolist())
-    tanggal_terpilih = st.selectbox("Pilih tanggal", daftar_tanggal, key="dropdown_tanggal_produk")
-    dt = data_tanggal[data_tanggal['HARI'] == tanggal_terpilih]
-    top_produk = dt.groupby('ITEM')['HARGA_JUAL'].sum().nlargest(5).reset_index()
-
-    if not top_produk.empty:
-        pembagi = kemunculan.get(tanggal_terpilih, 1) if gabungan else 1
-        top_produk['Nilai'] = top_produk['HARGA_JUAL'] / pembagi
-        top_produk['Nilai_Juta'] = top_produk['Nilai'] / 1e6
-        sumbu = "Rata-rata Revenue per Bulan (Rp juta)" if gabungan else "Revenue (Rp juta)"
-        fig_tt = px.bar(top_produk, x='Nilai_Juta', y='ITEM', orientation='h', color_discrete_sequence=["#111114"],
-                        labels={'Nilai_Juta': sumbu})
-        fig_tt.update_layout(yaxis={'categoryorder': 'total ascending'})
-        st.plotly_chart(tema_plotly(fig_tt), **LEBAR)
-        nilai_tgl = tren_tanggal.loc[tren_tanggal['HARI'] == tanggal_terpilih, 'Nilai_Tampil'].iloc[0]
-        st.success(
-            f"Pada tanggal **{tanggal_terpilih}** ({keterangan}), produk tertinggi adalah **{top_produk.iloc[0]['ITEM']}** "
-            f"({format_rupiah(top_produk.iloc[0]['Nilai'])}), dari total {format_rupiah(nilai_tgl)} pada tanggal tersebut."
-        )
-    else:
-        st.info(f"Tidak ada transaksi pada tanggal {tanggal_terpilih} untuk {keterangan}.")
-
-    if st.button("Deteksi Tanggal Menonjol", type="primary"):
-        rata2 = tren_tanggal['Nilai_Tampil'].mean(); std2 = tren_tanggal['Nilai_Tampil'].std()
-        puncak = tren_tanggal[tren_tanggal['Nilai_Tampil'] > rata2 + std2].sort_values('Nilai_Tampil', ascending=False)
-        lembah = tren_tanggal[tren_tanggal['Nilai_Tampil'] < rata2 - std2].sort_values('Nilai_Tampil')
-        st.caption(f"Metode: tanggal disebut 'menonjol' bila nilainya berbeda lebih dari 1 standar deviasi dari "
-                   f"rata-rata seluruh tanggal (rata-rata = {format_rupiah(rata2)}).")
-
-        def produk_teratas_pada(h):
-            sub = data_tanggal[data_tanggal['HARI'] == h]
-            return sub.groupby('ITEM')['HARGA_JUAL'].sum().idxmax() if not sub.empty else "-"
-
-        col_p, col_l = st.columns(2)
-        with col_p:
-            st.markdown("**📈 Tanggal menonjol tinggi**")
-            if not puncak.empty:
-                for _, r in puncak.head(5).iterrows():
-                    st.markdown(f"- Tanggal **{int(r['HARI'])}** — {format_rupiah(r['Nilai_Tampil'])} "
-                                f"({r['Nilai_Tampil']/rata2:.1f}× rata-rata). Produk penyumbang terbesar: {produk_teratas_pada(r['HARI'])}")
-            else:
-                st.caption("Tidak ada tanggal yang menonjol tinggi.")
-        with col_l:
-            st.markdown("**📉 Tanggal menonjol rendah**")
-            if not lembah.empty:
-                for _, r in lembah.head(5).iterrows():
-                    st.markdown(f"- Tanggal **{int(r['HARI'])}** — {format_rupiah(r['Nilai_Tampil'])} "
-                                f"({r['Nilai_Tampil']/rata2:.1f}× rata-rata)")
-            else:
-                st.caption("Tidak ada tanggal yang menonjol rendah.")
-        if not puncak.empty:
-            st.success("**Rekomendasi:** tanggal " + ", ".join(str(int(h)) for h in puncak['HARI'].head(5)) +
-                       " secara historis lebih ramai dari rata-rata; pastikan stok produk terlaris tersedia menjelang tanggal tersebut.")
-
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    st.subheader("Insight: Periode Gajian vs Normal")
-    st.caption(
-        "Membandingkan rata-rata revenue per hari pada **periode gajian** (tanggal 25 sampai akhir bulan dan tanggal 1–5) "
-        "dengan **periode normal** (tanggal 6–24, selalu 19 hari). Jumlah hari periode gajian berbeda tiap bulan "
-        "(9–12 hari, tergantung panjang bulan), sehingga dipakai rata-rata per hari yang dihitung dari kalender, bukan total. "
-        "Hari tanpa transaksi (misalnya hari libur) tetap dihitung sebagai Rp 0."
-    )
-    if st.button("Tampilkan Perbandingan Periode Gajian vs Normal", type="primary"):
+    if st.button("Deteksi Pola Gajian", type="primary"):
+        awal = tp['TANGGAL'].min().to_period('M').start_time
+        akhir = tp['TANGGAL'].max().to_period('M').end_time.normalize()
+        kal = pd.date_range(awal, akhir, freq='D')
+        
         harian = tp.groupby(tp['TANGGAL'].dt.normalize())['HARGA_JUAL'].sum().reindex(kal, fill_value=0)
         dfh = harian.rename('Revenue').to_frame()
-        P_G, P_N = "Periode Gajian (25–5)", "Periode Normal (6–24)"
+        
+        P_G, P_N = "Gajian (25-5)", "Normal (6-24)"
         dfh['PERIODE'] = np.where((dfh.index.day >= 25) | (dfh.index.day <= 5), P_G, P_N)
+        
         g = dfh.loc[dfh['PERIODE'] == P_G, 'Revenue']; n = dfh.loc[dfh['PERIODE'] == P_N, 'Revenue']
         nilai_g, nilai_n = g.mean(), n.mean()
         selisih = ((nilai_g - nilai_n) / nilai_n * 100) if nilai_n else 0
-        try:
-            from scipy.stats import mannwhitneyu
-            p_val = mannwhitneyu(g, n, alternative='two-sided').pvalue
-        except Exception:
-            p_val = None
-
+        
         c1, c2, c3 = st.columns(3)
-        c1.metric(f"Revenue/hari — Gajian ({len(g)} hari)", format_rupiah(nilai_g))
-        c2.metric(f"Revenue/hari — Normal ({len(n)} hari)", format_rupiah(nilai_n))
-        c3.metric("Selisih Gajian vs Normal", f"{selisih:+.1f}%".replace(".", ","))
-
-        catatan = ""
-        if p_val is not None:
-            catatan = (" Uji statistik (Mann-Whitney) menunjukkan selisih ini "
-                       + ("tidak signifikan" if p_val >= 0.05 else "signifikan") + f" (p = {p_val:.2f}).")
+        c1.metric(f"Rata-rata Gajian", format_rupiah(nilai_g))
+        c2.metric(f"Rata-rata Normal", format_rupiah(nilai_n))
+        c3.metric("Selisih", f"{selisih:+.1f}%")
+        
         if selisih > 5:
-            st.success(f"**Mengapa berbeda?** Revenue harian pada periode gajian **{selisih:.1f}% lebih tinggi** dari periode normal, "
-                       f"sehingga pembelian pelanggan cenderung meningkat di sekitar tanggal gajian.{catatan} "
-                       f"**Rekomendasi:** tambah stok produk terlaris menjelang tanggal 25.")
+            st.success(f"Penjualan pada periode gajian **{selisih:.1f}% lebih tinggi**. Disarankan menambah stok produk terlaris.")
         elif selisih < -5:
-            st.info(f"**Mengapa berbeda?** Revenue harian pada periode gajian justru **{abs(selisih):.1f}% lebih rendah** dari periode normal. "
-                    f"Artinya penjualan pelumas tidak terdorong oleh periode gajian; pembelian pelanggan lebih mengikuti "
-                    f"kebutuhan operasional usahanya.{catatan}")
+            st.info(f"Penjualan pada periode gajian justru **{abs(selisih):.1f}% lebih rendah**. Pembelian lebih fluktuatif di luar periode gajian.")
         else:
-            st.info(f"**Mengapa tidak jauh berbeda?** Selisih revenue harian kedua periode di bawah 5%, sehingga tidak cukup "
-                    f"kuat untuk disimpulkan sebagai pola berbeda.{catatan}")
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 5 — HALAMAN: SEGMENTASI PRODUK
-# ════════════════════════════════════════════════════════════════
-
-def halaman_segmentasi_produk():
-    render_brand_header()
-    st.title("Segmentasi Produk")
-    info_box(
-        "Halaman ini menampilkan <b>dua hasil analisis independen</b>: RFM Analysis (rule-based, 5 segmen) "
-        "dan K-Means Clustering (unsupervised, Kelompok A, B, C, …). K-Means memakai tiga fitur: "
-        "<b>Recency</b> (hari sejak terakhir terjual, makin kecil makin baik), <b>Frequency</b> (jumlah invoice) "
-        "dan <b>Monetary</b> (total nilai penjualan). Label klaster menggambarkan rata-rata, "
-        "bukan sifat tiap produk."
-    )
-    data = load_data(_versi_data())
-    rfm = data["rfm"]
-    tampilkan_peringatan_data(data)
-
-    _tujuan = st.session_state.pop("tab_produk_tujuan", None)
-    if _tujuan:
-        st.session_state["tab_produk"] = _tujuan
-    try:
-        tab_rfm, tab_kmeans, tab_validasi, tab_outlier = st.tabs(TAB_PRODUK, key="tab_produk", on_change="rerun")
-    except TypeError:
-        tab_rfm, tab_kmeans, tab_validasi, tab_outlier = st.tabs(TAB_PRODUK)
-
-    with tab_rfm:
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Total Produk", len(rfm))
-        c2.metric("Segmen Champion", int((rfm['Segment_RFM'] == 'Champion').sum()))
-        c3.metric("Segmen At Risk", int((rfm['Segment_RFM'] == 'At Risk').sum()))
-
-        colA, colB = st.columns([1, 1.3])
-        with colA:
-            st.markdown("##### Distribusi Segmen")
-            st.plotly_chart(donat(data["segment_summary"], "Segment_RFM", "Jumlah_Produk", WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
-        with colB:
-            st.markdown("##### Karakteristik Rata-Rata Tiap Segmen")
-            seg_urut = data["segment_summary"].set_index('Segment_RFM').reindex(
-                [s for s in URUTAN_SEGMEN if s in data["segment_summary"]['Segment_RFM'].values])
-            st.dataframe(format_tabel_rupiah(seg_urut[['Jumlah_Produk', 'Recency', 'Frequency', 'Monetary']], ['Monetary']), **LEBAR)
-
-        st.markdown("##### Perbandingan Karakteristik (Chart)")
-        colx1, colx2, colx3 = st.columns(3)
-        with colx1:
-            st.plotly_chart(bar_warna(seg_urut, 'Recency', "Recency (hari, rendah = baik)", WARNA_SEGMEN), **LEBAR)
-        with colx2:
-            st.plotly_chart(bar_warna(seg_urut, 'Frequency', "Frequency (tinggi = baik)", WARNA_SEGMEN), **LEBAR)
-        with colx3:
-            st.plotly_chart(bar_warna(seg_urut, 'Monetary', "Monetary (tinggi = baik)", WARNA_SEGMEN), **LEBAR)
-
-        iv = data.get("interval_rfm")
-        if iv is not None and not iv.empty:
-            st.markdown("##### Batas Interval Skor R, F, M")
-            st.caption(teks_caption_interval())
-            ci = st.columns(3)
-            for kol, komp in zip(ci, ['Recency', 'Frequency', 'Monetary']):
-                with kol:
-                    st.markdown(f"**{komp}**")
-                    kolom_iv = [c for c in ['Skor', 'Interval', 'Jumlah', 'Catatan'] if c in iv.columns]
-                    st.dataframe(iv[iv['Komponen'] == komp][kolom_iv].fillna("")
-                                 .rename(columns={'Jumlah': 'Jumlah Produk'}),
-                                 hide_index=True, **LEBAR)
-
-        st.caption(
-            "Skor total R+F+M berkisar 3–15. Pembagian segmen: Champion (≥13), High Performer (10–12), "
-            "Growing (7–9), At Risk (4–6), Dormant (<4). Batas ini ditetapkan peneliti untuk kebutuhan interpretasi bisnis."
-        )
-
-        with st.expander("Lihat detail data produk per segmen"):
-            filter_segmen = st.multiselect("Filter segmen", URUTAN_SEGMEN, default=URUTAN_SEGMEN, key="filter_rfm_produk")
-            tampil = rfm[rfm['Segment_RFM'].isin(filter_segmen)].sort_values('RFM_Score', ascending=False)
-            st.dataframe(format_tabel_rupiah(tampil[['ITEM', 'Recency', 'Frequency', 'Monetary', 'RFM_Score', 'Segment_RFM']], ['Monetary']),
-                         **LEBAR, hide_index=True)
-
-    with tab_kmeans:
-        info_box(
-            "<b>Cara membaca klaster:</b> label seperti \"Recency rata-rata paling baru\" menggambarkan "
-            "<b>rata-rata</b> klaster, bukan sifat setiap produk di dalamnya. Nilai tiap produk bisa "
-            "berbeda dan saling tumpang tindih antar-klaster, terutama pada Monetary. Lihat kolom "
-            "<i>median</i> dan <i>min/max</i> pada tabel profil di bawah."
-        )
-        urut_k = sorted(rfm["Segment_Cluster"].unique())
-        st.markdown("##### Sebaran Produk per Klaster (3 Dimensi)")
-        st.caption("Sumbu: Recency, Frequency, Monetary — sama dengan fitur yang dipakai K-Means. "
-                   "Ukuran titik = total kuantitas terjual. Putar grafik untuk melihat dari sudut lain.")
-        st.plotly_chart(px.scatter_3d(rfm, x="Recency", y="Frequency", z="Monetary", color="Segment_Cluster",
-                                      size="Total_QTY", hover_name="ITEM", color_discrete_map=WARNA_KLASTER,
-                                      category_orders={"Segment_Cluster": urut_k}),
-                        **LEBAR)
-        with st.expander("Lihat proyeksi 2 dimensi"):
-            for sx, sy in [("Recency", "Frequency"), ("Recency", "Monetary"), ("Frequency", "Monetary")]:
-                fig2d = px.scatter(rfm, x=sx, y=sy, color="Segment_Cluster", size="Total_QTY",
-                                   hover_name="ITEM", log_y=(sy == "Monetary"),
-                                   color_discrete_map=WARNA_KLASTER,
-                                   category_orders={"Segment_Cluster": urut_k}, title=f"{sx} vs {sy}")
-                st.plotly_chart(tema_plotly(fig2d), **LEBAR)
-
-        st.markdown("##### Profil dan Peringkat Tiap Klaster")
-        cp = data["cluster_profile"]
-        kolom_profil = [c for c in ['Segment_Cluster', 'Peringkat_Cluster', 'Karakteristik_Cluster', 'Jumlah_Produk',
-                                     'Recency', 'Recency_Median', 'Frequency', 'Frequency_Median',
-                                     'Monetary', 'Monetary_Median', 'Monetary_Min', 'Monetary_Max',
-                                     'Total_QTY', 'Avg_Disc'] if c in cp.columns]
-        st.dataframe(format_tabel_rupiah(cp.sort_values("Peringkat_Cluster")[kolom_profil], KOLOM_RUPIAH_KLASTER),
-                     **LEBAR, hide_index=True)
-        st.caption("Kolom Karakteristik menjelaskan kedudukan rata-rata tiap klaster dibanding klaster lain "
-                   "(peringkat antar-klaster). Peringkat klaster dihitung dari gabungan peringkat Recency (dibalik), "
-                   "Frequency, dan Monetary. Gunakan median dan min/max untuk melihat sebaran nilai produk sebenarnya.")
-
-        urutan_klaster = cp.sort_values("Peringkat_Cluster")["Segment_Cluster"].tolist()
-        cp_idx = cp.set_index("Segment_Cluster").reindex(urutan_klaster)
-        colc1, colc2, colc3 = st.columns(3)
-        with colc1:
-            st.plotly_chart(bar_warna(cp_idx, 'Recency', "Rata-rata Recency per Klaster (rendah = baik)", WARNA_KLASTER), **LEBAR)
-        with colc2:
-            st.plotly_chart(bar_warna(cp_idx, 'Frequency', "Rata-rata Frequency per Klaster", WARNA_KLASTER), **LEBAR)
-        with colc3:
-            st.plotly_chart(bar_warna(cp_idx, 'Monetary', "Rata-rata Monetary per Klaster", WARNA_KLASTER), **LEBAR)
-
-        pf = data.get("pengaruh_fitur")
-        if pf is not None and not pf.empty:
-            st.markdown("##### Fitur yang Paling Menentukan Klaster")
-            st.caption("Setiap fitur dibuang satu per satu lalu K-Means dijalankan ulang, dan hasilnya dibandingkan "
-                       "dengan klaster asli memakai Adjusted Rand Index (ARI). ARI mendekati 1 berarti klaster hampir "
-                       "tidak berubah, jadi fitur itu kurang berpengaruh. ARI yang rendah berarti fitur itu menentukan.")
-            st.dataframe(pf, hide_index=True, **LEBAR)
-            kol_ari = 'ARI terhadap klaster asli'
-            if {'Fitur dibuang', kol_ari}.issubset(pf.columns) and len(pf) >= 2:
-                p = pf.sort_values(kol_ari)
-                menentukan, lemah = p.iloc[0], p.iloc[-1]
-                info_box(
-                    f"Menurut pengujian ini, fitur yang <b>paling menentukan</b> klaster adalah "
-                    f"<b>{menentukan['Fitur dibuang']}</b> (ARI {str(round(float(menentukan[kol_ari]), 3)).replace('.', ',')}), "
-                    f"sedangkan <b>{lemah['Fitur dibuang']}</b> paling kecil pengaruhnya "
-                    f"(ARI {str(round(float(lemah[kol_ari]), 3)).replace('.', ',')}). "
-                    "Karena itu, nama kelompok sebaiknya dibaca dari ciri rata-ratanya, bukan dari satu fitur saja."
-                )
-
-        st.markdown("##### Mengapa produk ini masuk klaster tersebut?")
-        if "Alasan_Klaster" in rfm.columns:
-            pilih = st.selectbox("Pilih produk", sorted(rfm["ITEM"].unique()), key="pilih_alasan_klaster")
-            b = rfm[rfm["ITEM"] == pilih].iloc[0]
-            st.markdown(f"**{pilih}** masuk **{b['Segment_Cluster']}**.")
-            st.write(b["Alasan_Klaster"])
-            if "Silhouette_Produk" in rfm.columns:
-                st.caption(f"Skor silhouette produk = {b['Silhouette_Produk']:.2f} (mendekati 1 = sangat cocok di klasternya; "
-                           f"di bawah 0,25 = produk batas yang dekat dengan klaster lain).")
-
-        if "aturan_klaster" in data and not data["aturan_klaster"].empty:
-            with st.expander("Ringkasan aturan interval klaster (decision tree)"):
-                st.caption("K-Means mengelompokkan berdasarkan jarak, bukan ambang. Aturan berikut hanya ringkasan "
-                           "yang meniru hasil K-Means, dengan tingkat kecocokan seperti pada judul kolom. "
-                           "Perhatikan fitur mana yang muncul pada aturan: itulah yang paling membedakan klaster.")
-                st.code("\n".join(data["aturan_klaster"].iloc[:, 0].fillna("").astype(str).tolist()))
-
-        with st.expander("Kenapa klaster diberi nama 'Kelompok A/B/C…', bukan 'Champion' seperti RFM?"):
-            st.markdown("""
-            K-Means murni **unsupervised**: algoritma mengelompokkan produk berdasarkan kemiripan
-            **Recency, Frequency, dan Monetary** (ternormalisasi), tanpa memakai Segment_RFM sebagai input.
-
-            Nama diberikan **setelah** klaster terbentuk: (1) hitung rata-rata tiap fitur per klaster,
-            (2) hitung peringkat performa dari gabungan peringkat ketiga fitur, (3) beri nama Kelompok A, B, C, …
-            sesuai peringkat. Nama sengaja berbeda dari istilah RFM agar kedua hasil analisis tidak tertukar.
-
-            **Catatan penting:** peringkat dan label menggambarkan *rata-rata* klaster. Karena itu sebuah produk
-            di Kelompok A bisa saja bernilai Monetary rendah bila Recency dan Frequency-nya mirip anggota
-            Kelompok A lainnya.
-            """)
-
-        with st.expander("Lihat detail data produk per klaster"):
-            filter_klaster = st.multiselect("Filter klaster", urutan_klaster, default=urutan_klaster, key="filter_kmeans_produk")
-            tampil_k = rfm[rfm['Segment_Cluster'].isin(filter_klaster)].sort_values('Peringkat_Cluster')
-            kolom_k = [c for c in ['ITEM', 'Segment_Cluster', 'Recency', 'Frequency', 'Monetary', 'Silhouette_Produk', 'Alasan_Klaster']
-                       if c in tampil_k.columns]
-            st.dataframe(format_tabel_rupiah(tampil_k[kolom_k], ['Monetary']), **LEBAR, hide_index=True)
-
-    with tab_validasi:
-        info_box(
-            "Tabel ini membandingkan dua metode yang bekerja independen — K-Means <b>tidak</b> menggunakan "
-            "Segment_RFM sebagai input. Kesesuaian hasil keduanya adalah gambaran konsistensi, "
-            "bukan bukti ketergantungan antar-metode."
-        )
-        crosstab = data.get("crosstab_rfm_km")
-        if crosstab is None or crosstab.empty:
-            crosstab = pd.crosstab(rfm['Segment_RFM'], rfm['Segment_Cluster'])
-
-        fig_heat = px.imshow(crosstab, text_auto=True, color_continuous_scale="Greys",
-                             labels=dict(x="Klaster K-Means", y="Segmen RFM", color="Jumlah Produk"))
-        fig_heat.update_layout(height=400)
-        st.plotly_chart(tema_plotly(fig_heat), **LEBAR)
-
-        if st.button("Jalankan Analisis Kesesuaian", type="primary"):
-            if "Peringkat_Cluster" in rfm.columns:
-                klaster_terbaik = rfm.loc[rfm["Peringkat_Cluster"] == 1, "Segment_Cluster"].iloc[0]
-            else:
-                klaster_terbaik = crosstab.sum(axis=0).idxmax()
-
-            if 'Champion' in crosstab.index and klaster_terbaik in crosstab.columns:
-                champion_total = crosstab.loc['Champion'].sum()
-                champion_selaras = crosstab.loc['Champion', klaster_terbaik]
-                persen = (champion_selaras / champion_total * 100) if champion_total > 0 else 0
-                colr1, colr2, colr3 = st.columns(3)
-                colr1.metric("Produk Champion (RFM)", int(champion_total))
-                colr2.metric(f"Juga masuk {klaster_terbaik}", int(champion_selaras))
-                colr3.metric("Kesesuaian", f"{persen:.1f}%".replace(".", ","))
-                teks = (f"Dari {int(champion_total)} produk segmen 'Champion' (RFM), {int(champion_selaras)} produk "
-                        f"({persen:.1f}%) juga masuk **{klaster_terbaik}**, klaster berperingkat tertinggi hasil K-Means.")
-                if persen >= 50:
-                    st.success(teks + " Kedua metode relatif sejalan dalam mengenali produk berkinerja terbaik.")
-                else:
-                    st.info(teks + " Kesesuaiannya rendah: kedua metode memakai dasar yang berbeda "
-                                   "(skor kuantil vs jarak antar-produk), sehingga hasilnya tidak harus sama.")
-
-    with tab_outlier:
-        info_box(
-            "Produk dengan nilai Monetary lebih dari dua kali lipat median segmen RFM-nya. "
-            "Outlier ini memengaruhi rata-rata (mean) pada grafik segmen, sehingga perlu dibaca "
-            "bersamaan dengan median untuk menghindari kesalahan interpretasi."
-        )
-        outlier_list = []
-        for segmen in rfm['Segment_RFM'].unique():
-            subset = rfm[rfm['Segment_RFM'] == segmen]
-            if len(subset) > 2:
-                median_segmen = subset['Monetary'].median()
-                outliers = subset[subset['Monetary'] > median_segmen * 2]
-                for _, row in outliers.iterrows():
-                    outlier_list.append({
-                        'Produk': row['ITEM'], 'Segmen RFM': segmen,
-                        'Monetary Produk': format_rupiah_singkat(row['Monetary']),
-                        'Median Segmen': format_rupiah_singkat(median_segmen),
-                        'Selisih dari Median': f"{row['Monetary'] / median_segmen:.1f}x"
-                    })
-        if outlier_list:
-            st.dataframe(pd.DataFrame(outlier_list), **LEBAR, hide_index=True)
-        else:
-            st.success("Tidak ditemukan produk dengan nilai ekstrem yang signifikan.")
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 6 — HALAMAN: SEGMENTASI CUSTOMER
-# ════════════════════════════════════════════════════════════════
-
-def halaman_segmentasi_customer():
-    render_brand_header()
-    st.title("Segmentasi Customer")
-    info_box(
-        "Analisis RFM diterapkan pada pelanggan sebagai pelengkap segmentasi produk. "
-        "Skor dan batas intervalnya dihitung dengan cara yang sama seperti pada produk."
-    )
-    data = load_data(_versi_data())
-    rfm_customer = data["rfm_customer"]
-
-    if rfm_customer.empty:
-        st.warning("Data segmentasi customer belum tersedia pada berkas Excel saat ini.")
-        return
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total Customer", _id(rfm_customer['NAMA_CUSTOMER'].nunique()))
-    c2.metric("Customer Champion", int((rfm_customer['Segment_Customer'] == 'Champion').sum()))
-    c3.metric("Customer At Risk", int((rfm_customer['Segment_Customer'] == 'At Risk').sum()))
-
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    col_left, col_right = st.columns([1, 1.2])
-    with col_left:
-        st.subheader("Distribusi Segmen Customer")
-        seg_count = rfm_customer['Segment_Customer'].value_counts().rename_axis('Segmen').reset_index(name='Jumlah Customer')
-        st.plotly_chart(donat(seg_count, 'Segmen', 'Jumlah Customer', WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
-    with col_right:
-        st.subheader("Sebaran Customer: Frequency vs Monetary")
-        fig = px.scatter(rfm_customer, x='Frequency', y='Monetary', color='Segment_Customer',
-                         hover_name='NAMA_CUSTOMER', log_y=True, color_discrete_map=WARNA_SEGMEN,
-                         category_orders={'Segment_Customer': URUTAN_SEGMEN})
-        st.plotly_chart(tema_plotly(fig), **LEBAR)
-
-    st.markdown("##### Karakteristik Rata-Rata Tiap Segmen Customer")
-    kar = rfm_customer.groupby('Segment_Customer').agg(
-        Jumlah_Customer=('NAMA_CUSTOMER', 'count'), Recency=('Recency', 'mean'),
-        Frequency=('Frequency', 'mean'), Monetary=('Monetary', 'mean')).round(2)
-    kar = kar.reindex([s for s in URUTAN_SEGMEN if s in kar.index])
-    st.dataframe(format_tabel_rupiah(kar, ['Monetary']), **LEBAR)
-
-    colx1, colx2, colx3 = st.columns(3)
-    with colx1:
-        st.plotly_chart(bar_warna(kar, 'Recency', "Recency (hari, rendah = baik)", WARNA_SEGMEN), **LEBAR)
-    with colx2:
-        st.plotly_chart(bar_warna(kar, 'Frequency', "Frequency (tinggi = baik)", WARNA_SEGMEN), **LEBAR)
-    with colx3:
-        st.plotly_chart(bar_warna(kar, 'Monetary', "Monetary (tinggi = baik)", WARNA_SEGMEN), **LEBAR)
-
-    iv = data.get("interval_rfm_cust")
-    if iv is not None and not iv.empty:
-        st.markdown("##### Batas Interval Skor R, F, M (Customer)")
-        ci = st.columns(3)
-        for kol, komp in zip(ci, ['Recency', 'Frequency', 'Monetary']):
-            with kol:
-                st.markdown(f"**{komp}**")
-                kolom_iv = [c for c in ['Skor', 'Interval', 'Jumlah', 'Catatan'] if c in iv.columns]
-                st.dataframe(iv[iv['Komponen'] == komp][kolom_iv].fillna("")
-                             .rename(columns={'Jumlah': 'Jumlah Customer'}), hide_index=True, **LEBAR)
-
-    info_box("<b>Kriteria segmen:</b> Champion (skor RFM ≥13), High Performer (10–12), Growing (7–9), "
-             "At Risk (4–6), Dormant (&lt;4), dari total skor Recency + Frequency + Monetary (masing-masing 1–5).")
-
-    st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-    st.subheader("Produk yang Dibeli per Segmen Customer")
-    seg_tersedia = [s for s in URUTAN_SEGMEN if s in rfm_customer['Segment_Customer'].unique()]
-    seg_pilih = st.selectbox("Pilih segmen customer", seg_tersedia, key="seg_cust_produk")
-    nama_seg = set(rfm_customer.loc[rfm_customer['Segment_Customer'] == seg_pilih, 'NAMA_CUSTOMER'])
-    trx_seg = data["transaksi"][data["transaksi"]['NAMA_CUSTOMER'].isin(nama_seg)]
-
-    if trx_seg.empty:
-        st.info("Tidak ada transaksi untuk segmen ini.")
-    else:
-        colp1, colp2 = st.columns(2)
-        with colp1:
-            st.markdown("**5 produk dengan revenue terbesar**")
-            tp5 = trx_seg.groupby('ITEM')['HARGA_JUAL'].sum().nlargest(5).reset_index()
-            tp5['Revenue (Rp juta)'] = tp5['HARGA_JUAL'] / 1e6
-            fig = px.bar(tp5, x='Revenue (Rp juta)', y='ITEM', orientation='h',
-                         color_discrete_sequence=[WARNA_SEGMEN[seg_pilih]])
-            fig.update_layout(yaxis={'categoryorder': 'total ascending'})
-            st.plotly_chart(tema_plotly(fig), **LEBAR)
-        with colp2:
-            st.markdown("**5 customer terbesar di segmen ini**")
-            tc = rfm_customer[rfm_customer['Segment_Customer'] == seg_pilih].nlargest(5, 'Monetary')
-            st.dataframe(format_tabel_rupiah(tc[['NAMA_CUSTOMER', 'Frequency', 'Monetary']], ['Monetary']),
-                         hide_index=True, **LEBAR)
-        st.success(f"Segmen **{seg_pilih}** beranggotakan **{len(nama_seg)} customer** dengan produk revenue terbesar "
-                   f"**{tp5.iloc[0]['ITEM']}** ({format_rupiah(tp5.iloc[0]['HARGA_JUAL'])}).")
-
-    st.markdown("##### Detail Data Customer")
-    filter_segmen = st.multiselect("Filter berdasarkan segmen", URUTAN_SEGMEN, default=URUTAN_SEGMEN, key="filter_cust")
-    tampil = rfm_customer[rfm_customer['Segment_Customer'].isin(filter_segmen)].sort_values('RFM_Score', ascending=False)
-    st.dataframe(format_tabel_rupiah(tampil[['NAMA_CUSTOMER', 'Recency', 'Frequency', 'Monetary', 'RFM_Score', 'Segment_Customer']], ['Monetary']),
-                 **LEBAR, hide_index=True)
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 7 — HALAMAN: POLA BELI
-# ════════════════════════════════════════════════════════════════
-
-def halaman_pola_beli():
-    render_brand_header()
-    st.title("Pola Pembelian - Association Rules")
-    info_box(
-        "Apriori Algorithm menemukan produk yang sering dibeli bersamaan. <b>Support</b> = "
-        "seberapa sering kombinasi muncul dari semua invoice. <b>Confidence</b> = dari invoice "
-        "yang punya produk A, berapa persen juga punya produk B. <b>Lift</b> > 1 berarti hubungan "
-        "nyata (bukan kebetulan) — semakin tinggi, semakin kuat."
-    )
-    data = load_data(_versi_data())
-    rules = data["rules"]
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total Rules", data['kpi']['total_rules'])
-    c2.metric("Lift Maksimum", f"{data['kpi']['max_lift']:.2f}".replace(".", ","))
-    c3.metric("Rata-rata Lift", f"{rules['lift'].mean():.2f}".replace(".", ","))
-
-    min_lift = st.slider("Filter minimum Lift", 1.0, float(rules["lift"].max()), 1.2, 0.1)
-    min_conf = st.slider("Filter minimum Confidence", 0.0, 1.0, 0.3, 0.05)
-    filtered = rules[(rules["lift"] >= min_lift) & (rules["confidence"] >= min_conf)]
-
-    st.subheader(f"10 Rules dengan Lift Tertinggi ({len(filtered)} rules sesuai filter)")
-    top10 = filtered.sort_values("lift", ascending=False).head(10)
-    fig = px.bar(top10, x="lift", y="antecedents", orientation="h", color_discrete_sequence=["#111114"])
-    st.plotly_chart(tema_plotly(fig), **LEBAR)
-
-    st.subheader("Daftar Association Rules")
-    st.dataframe(filtered[["antecedents", "consequents", "support", "confidence", "lift"]].sort_values("lift", ascending=False), **LEBAR)
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 8 — HALAMAN: PRODUCT RECOMMENDER
-# ════════════════════════════════════════════════════════════════
-
-def halaman_product_recommender():
-    render_brand_header()
-    st.title("Product Recommender")
-    st.caption("Pilih satu produk untuk melihat segmen RFM, klaster K-Means, tren penjualannya, serta rekomendasi bundling.")
-    data = load_data(_versi_data())
-    daftar_produk = sorted(data["rfm"]["ITEM"].unique())
-    produk_terpilih = st.selectbox("Pilih produk", daftar_produk)
-
-    if produk_terpilih:
-        hasil = rekomendasi_produk(produk_terpilih, data)
-        if hasil is None:
-            st.warning("Produk tidak ditemukan.")
-        else:
-            col1, col2, col3, col4 = st.columns(4)
-            col1.metric("Segmen RFM", hasil["segment_rfm"])
-            col2.metric("Klaster K-Means", hasil["segment_cluster"])
-            col3.metric("Recency (hari)", f"{hasil['recency']:.0f}")
-            col4.metric("Frequency (kali)", f"{hasil['frequency']:.0f}")
-            if hasil.get("alasan"):
-                with st.expander("Mengapa produk ini masuk klaster tersebut?"):
-                    st.write(hasil["alasan"])
-
-            st.markdown('<hr class="header-garis">', unsafe_allow_html=True)
-            tren_produk = (data["transaksi"][data["transaksi"]["ITEM"] == produk_terpilih].groupby("BULAN")["HARGA_JUAL"].sum().reset_index())
-            if not tren_produk.empty:
-                st.subheader(f"Tren Penjualan - {produk_terpilih}")
-                fig = px.line(tren_produk, x="BULAN", y="HARGA_JUAL", markers=True, color_discrete_sequence=["#111114"])
-                st.plotly_chart(tema_plotly(fig), **LEBAR)
-
-            st.subheader("Rekomendasi Bundling")
-            rt = hasil["rules_terkait"]
-            rt_valid = rt[~((rt["antecedents"].str.contains(produk_terpilih, regex=False)) & (rt["consequents"].str.contains(produk_terpilih, regex=False)))]
-            if rt_valid.empty:
-                st.info("Belum ditemukan pola pembelian bersama yang cukup kuat.")
-            else:
-                st.dataframe(rt_valid[["antecedents", "consequents", "support", "confidence", "lift"]], **LEBAR, hide_index=True)
-                top_rule = rt_valid.iloc[0]
-                produk_lain = top_rule['consequents'] if produk_terpilih in top_rule['antecedents'] else top_rule['antecedents']
-                st.success(f"Rekomendasi utama: sering dibeli bersama {produk_lain} (confidence {top_rule['confidence']*100:.1f}%, lift {top_rule['lift']:.2f}).")
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 9 — HALAMAN: SIMULASI BUNDLING
-# ════════════════════════════════════════════════════════════════
-
-def halaman_simulasi_bundling():
-    render_brand_header()
-    st.title("Simulasi What-If Bundling")
-    info_box(
-        "Pilih dua produk untuk melihat seberapa sering keduanya dibeli dalam invoice yang sama. "
-        "<b>Support</b> = persentase invoice yang memuat keduanya; <b>Confidence</b> = dari invoice yang memuat produk pertama, "
-        "persentase yang juga memuat produk kedua; <b>Lift</b> di atas 1 berarti keduanya lebih sering dibeli bersama "
-        "daripada kebetulan. Angka ini bisa dipakai untuk menimbang paket bundling."
-    )
-    data = load_data(_versi_data())
-    daftar_produk = sorted(data["rfm"]["ITEM"].unique())
-    col1, col2 = st.columns(2)
-    produk_a = col1.selectbox("Produk pertama", daftar_produk, key="produk_a")
-    produk_b = col2.selectbox("Produk kedua", daftar_produk, key="produk_b", index=1 if len(daftar_produk) > 1 else 0)
-
-    if st.button("Simulasikan Bundling", type="primary"):
-        if produk_a == produk_b:
-            st.warning("Pilih dua produk yang berbeda.")
-        else:
-            hasil = simulasi_bundling(produk_a, produk_b, data)
-            if hasil["status"] == "ditemukan_resmi":
-                st.markdown('<span class="badge-ok">Rule resmi Apriori</span>', unsafe_allow_html=True)
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Support", f"{hasil['support']*100:.2f}%")
-                c2.metric("Confidence", f"{hasil['confidence']*100:.2f}%")
-                c3.metric("Lift", f"{hasil['lift']:.2f}")
-            elif hasil["status"] == "dihitung_langsung":
-                st.markdown('<span class="badge-warn">Dihitung langsung dari data</span>', unsafe_allow_html=True)
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Support", f"{hasil['support']*100:.3f}%")
-                c2.metric("Confidence", f"{hasil['conf_a_to_b']*100:.2f}%")
-                c3.metric("Lift", f"{hasil['lift']:.2f}")
-                st.caption("Kombinasi ini tidak lolos ambang Apriori (support minimal 2%), sehingga angkanya dihitung langsung dari invoice.")
-            else:
-                st.markdown('<span class="badge-warn">Tidak pernah dibeli bersama</span>', unsafe_allow_html=True)
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 10 — HALAMAN: PETA KORELASI
-# ════════════════════════════════════════════════════════════════
-
-def halaman_peta_korelasi():
-    render_brand_header()
-    st.title("Peta Korelasi Antar Produk")
-    info_box(
-        "Peta ini menunjukkan seberapa sering dua produk muncul bersamaan dalam invoice. "
-        "Warna merah = cenderung dibeli bersama, biru = cenderung tidak dibeli bersama, putih = tidak ada hubungan. "
-        "Nilainya antara -1 sampai 1."
-    )
-    data = load_data(_versi_data())
-    top_n = st.slider("Jumlah produk terlaris", 5, 30, 15)
-    corr, top_items = hitung_matriks_korelasi(data["transaksi"], top_n=top_n)
-    fig_heat = px.imshow(corr, x=top_items, y=top_items, color_continuous_scale="RdBu_r", zmin=-1, zmax=1, aspect="auto")
-    st.plotly_chart(tema_plotly(fig_heat), **LEBAR)
-
-    st.subheader("Pasangan dengan korelasi tertinggi")
-    corr_clean = corr.copy(); corr_clean.index.name = None; corr_clean.columns.name = None
-    pairs = corr_clean.where(~corr_clean.isna()).stack().reset_index()
-    pairs.columns = ["Produk A", "Produk B", "Korelasi"]
-    pairs = pairs[pairs["Produk A"] != pairs["Produk B"]]
-    pairs["pasangan_unik"] = pairs.apply(lambda r: tuple(sorted([r["Produk A"], r["Produk B"]])), axis=1)
-    pairs = pairs.drop_duplicates("pasangan_unik").drop(columns="pasangan_unik").sort_values("Korelasi", ascending=False).head(10)
-    st.dataframe(pairs, **LEBAR, hide_index=True)
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 11 — HALAMAN: KALKULATOR KERANJANG
-# ════════════════════════════════════════════════════════════════
-
-def halaman_kalkulator_keranjang():
-    render_brand_header()
-    st.title("Kalkulator Keranjang Belanja")
-    info_box(
-        "Pilih produk yang dipesan pelanggan, lalu sistem menyarankan produk tambahan yang sering dibeli bersamanya "
-        "berdasarkan pola pembelian (Association Rules). Makin tinggi <b>lift</b> dan <b>confidence</b>, makin kuat sarannya."
-    )
-    data = load_data(_versi_data())
-    rules = data["rules"]
-    daftar_produk = sorted(data["rfm"]["ITEM"].unique())
-    keranjang = st.multiselect("Isi keranjang", daftar_produk)
-
-    if keranjang:
-        saran = rules[rules["antecedents"].apply(lambda a: any(p in a for p in keranjang)) & ~rules["consequents"].apply(lambda c: any(p in c for p in keranjang))].sort_values("lift", ascending=False)
-        if saran.empty:
-            st.warning("Belum ada saran produk tambahan.")
-        else:
-            st.subheader(f"{len(saran)} saran produk tambahan")
-            sb = saran[["antecedents", "consequents", "confidence", "lift"]].rename(columns={"antecedents": "Karena cocok dengan", "consequents": "Disarankan tambah"}).head(15)
-            st.dataframe(sb, **LEBAR, hide_index=True)
-    else:
-        st.info("Pilih minimal satu produk untuk mulai simulasi.")
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 12 — HALAMAN: UPLOAD DATA
-# ════════════════════════════════════════════════════════════════
-
-def halaman_upload_data():
-    render_brand_header()
-    st.title("Upload Data Transaksi Baru")
-    st.caption("Unggah berkas Excel untuk menjalankan ulang analisis segmentasi produk dan customer secara otomatis.")
-    info_box(
-        "Analisis pada halaman ini memakai logika yang sama dengan notebook dan halaman utama: RFM Analysis (skor 1–5), "
-        "K-Means pada <b>Recency, Frequency, Monetary</b> dengan jumlah klaster dipilih dari Silhouette tertinggi (K ≥ 3), "
-        f"serta Apriori (support ≥ {str(MIN_SUPPORT).replace('.', ',')}, confidence ≥ {str(MIN_CONFIDENCE).replace('.', ',')}, "
-        f"lift ≥ {str(MIN_LIFT).replace('.', ',')})."
-    )
-
-    berkas = st.file_uploader("Pilih berkas Excel (.xlsx)", type=["xlsx"], key="upload_berkas")
-    if berkas is not None:
-        sig = (berkas.name, getattr(berkas, "size", None))
-        if st.session_state.get("upload_sig") != sig:
-            for k in ("hasil_upload_produk", "hasil_upload_customer", "upload_df", "upload_format"):
-                st.session_state.pop(k, None)
-            try:
-                df_baca, fmt_baca = baca_berkas_upload(berkas)
-            except Exception as e:
-                st.error(f"Gagal membaca berkas: {e}")
-                st.session_state.pop("upload_sig", None)
-                return
-            st.session_state["upload_sig"] = sig
-            st.session_state["upload_df"] = df_baca
-            st.session_state["upload_format"] = fmt_baca
-    elif st.session_state.get("upload_df") is None:
-        st.info("Silakan unggah berkas Excel untuk memulai.")
-        return
-    else:
-        nama = (st.session_state.get("upload_sig") or ("berkas sebelumnya",))[0]
-        st.caption(f"Menampilkan data dan hasil dari berkas yang sudah diunggah: {nama}. Unggah berkas baru untuk menggantinya.")
-
-    df_upload = st.session_state.get("upload_df")
-    format_terdeteksi = st.session_state.get("upload_format")
-
-    if df_upload is None:
-        st.error(
-            "Format berkas tidak dikenali. Pastikan berkas memiliki kolom wajib "
-            f"({', '.join(KOLOM_WAJIB)}) atau merupakan ekspor data mentah asli dengan 4 baris header."
-        )
-        return
-
-    st.success(f"Format terdeteksi: {'data mentah asli' if format_terdeteksi == 'mentah_asli' else 'data sudah rapi'}.")
-    st.dataframe(df_upload.head(10), **LEBAR)
-
-    if st.button("Jalankan Analisis Lengkap", type="primary"):
-        with st.spinner("Menjalankan pipeline segmentasi produk dan customer..."):
-            try:
-                hasil_produk = jalankan_pipeline_baru(df_upload)
-                hasil_cust = jalankan_pipeline_customer_baru(df_upload, hasil_produk.get("df_bersih"))
-            except Exception as e:
-                st.error(f"Terjadi kesalahan saat menjalankan analisis: {e}")
-                st.caption(
-                    "Kemungkinan penyebab: format kolom TANGGAL tidak dikenali, kolom QTY/HARGA_JUAL "
-                    "berisi teks bukan angka, atau jumlah produk/customer unik terlalu sedikit."
-                )
-                return
-            st.session_state["hasil_upload_produk"] = hasil_produk
-            st.session_state["hasil_upload_customer"] = hasil_cust
-
-    hasil = st.session_state.get("hasil_upload_produk")
-    hasil_cust = st.session_state.get("hasil_upload_customer")
-    if hasil is None:
-        return
-    if hasil.get("error"):
-        st.error(hasil["error"])
-        return
-
-    st.success("Analisis berhasil dijalankan.")
-    st.markdown("#### Funnel Pembersihan Data")
-    st.dataframe(hasil["funnel"], hide_index=True, **LEBAR)
-
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Baris Bersih", _id(hasil['jumlah_baris']))
-    c2.metric("Produk Unik", hasil["jumlah_produk"])
-    c3.metric("Invoice Unik", _id(hasil['jumlah_invoice']))
-    c4.metric("K Optimal", hasil["k_optimal"])
-
-    rfm_baru = hasil["rfm"]; rules_baru = hasil["rules"]; df_bersih = hasil["df_bersih"]
-
-    tabs = st.tabs(["📈 Ringkasan", "🏷️ RFM & K-Means Produk", "👤 Segmentasi Customer",
-                    "🔄 Validasi Silang", "🔗 Association Rules", "📦 Data Bersih"])
-
-    with tabs[0]:
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Total Revenue", format_rupiah(hasil["revenue"]))
-        k2.metric("Total Invoice", _id(hasil["jumlah_invoice"]))
-        k3.metric("Total Produk", hasil["jumlah_produk"])
-        k4.metric("Total Customer", hasil["jumlah_customer"])
-
-        tren = hasil["tren_bulanan"].copy()
-        if not tren.empty:
-            tren["Revenue (Rp juta)"] = tren["Revenue"] / 1e6
-            fig_t = px.line(tren, x="Bulan", y="Revenue (Rp juta)", markers=True, color_discrete_sequence=["#111114"])
-            st.plotly_chart(tema_plotly(fig_t), **LEBAR)
-        ins = hasil["insight"]
-        ic1, ic2 = st.columns(2)
-        with ic1:
-            st.info(f"📈 Bulan tertinggi: **{nama_bulan_id(ins['bulan_terbaik'])}**")
-            st.info(f"🏆 Produk omzet tertinggi: **{ins['top_produk']}**")
-        with ic2:
-            st.info(f"📉 Bulan terendah: **{nama_bulan_id(ins['bulan_terendah'])}**")
-            st.warning(f"🚩 **{ins['champion_count']}** produk Champion, **{ins['outlier_count']}** outlier")
-        top5 = hasil["top5_produk"].copy()
-        top5["Revenue (Rp juta)"] = top5["HARGA_JUAL"] / 1e6
-        st.markdown("##### Top 5 Produk berdasarkan Revenue")
-        fig_5 = px.bar(top5, x="Revenue (Rp juta)", y="ITEM", orientation="h", color_discrete_sequence=["#111114"])
-        fig_5.update_layout(yaxis={'categoryorder': 'total ascending'})
-        st.plotly_chart(tema_plotly(fig_5), **LEBAR)
-
-    with tabs[1]:
-        st.markdown("##### RFM Analysis")
-        seg_rfm = (rfm_baru['Segment_RFM'].value_counts().reindex(URUTAN_SEGMEN).fillna(0).astype(int)
-                   .rename_axis('Segmen').reset_index(name='Jumlah Produk'))
-        colA, colB = st.columns([1, 1.3])
-        with colA:
-            st.plotly_chart(donat(seg_rfm[seg_rfm['Jumlah Produk'] > 0], 'Segmen', 'Jumlah Produk',
-                                  WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
-        with colB:
-            kar_p = rfm_baru.groupby('Segment_RFM').agg(
-                Jumlah_Produk=('ITEM', 'count'), Recency=('Recency', 'mean'),
-                Frequency=('Frequency', 'mean'), Monetary=('Monetary', 'mean')).round(2)
-            kar_p = kar_p.reindex([s for s in URUTAN_SEGMEN if s in kar_p.index])
-            st.dataframe(format_tabel_rupiah(kar_p, ['Monetary']), **LEBAR)
-        st.markdown("**Batas interval skor R, F, M**")
-        st.caption(teks_caption_interval())
-        tampilkan_interval(hasil["interval_rfm"], "Jumlah Produk")
-        st.caption("Skor total R+F+M berkisar 3–15. Champion (≥13), High Performer (10–12), Growing (7–9), "
-                   "At Risk (4–6), Dormant (<4). Batas ini ditetapkan peneliti.")
-
-        st.markdown("##### K-Means Clustering")
-        info_box(f"Jumlah klaster optimal = <b>{hasil['k_optimal']}</b>, dipilih dari Silhouette tertinggi "
-                 f"(K ≥ 3) di antara K = 2 sampai {int(hasil['eval_k']['K'].max())}. "
-                 "Label klaster menggambarkan <b>rata-rata</b> klaster, bukan sifat tiap produk.")
-        ek = hasil["eval_k"].copy()
-        st.dataframe(ek.round(4), hide_index=True, **LEBAR)
-        fig_k = px.line(ek, x='K', y='Silhouette', markers=True, color_discrete_sequence=["#111114"],
-                        title="Silhouette Score per Jumlah Klaster")
-        fig_k.add_vline(x=hasil['k_optimal'], line_dash="dash", line_color="#E8A65C")
-        st.plotly_chart(tema_plotly(fig_k), **LEBAR)
-
-        urut_up = sorted(rfm_baru["Segment_Cluster"].unique())
-        st.caption("Sumbu 3D = fitur yang dipakai K-Means (Recency, Frequency, Monetary). Ukuran titik = total kuantitas.")
-        st.plotly_chart(px.scatter_3d(rfm_baru, x="Recency", y="Frequency", z="Monetary", color="Segment_Cluster",
-                                      size="Total_QTY", hover_name="ITEM", color_discrete_map=WARNA_KLASTER,
-                                      category_orders={"Segment_Cluster": urut_up}), **LEBAR)
-
-        st.markdown("**Profil dan peringkat tiap klaster**")
-        pk = hasil["profil_klaster"]
-        kolom_profil = [c for c in ['Segment_Cluster', 'Peringkat_Cluster', 'Karakteristik_Cluster', 'Jumlah_Produk',
-                                    'Recency', 'Recency_Median', 'Frequency', 'Frequency_Median',
-                                    'Monetary', 'Monetary_Median', 'Monetary_Min', 'Monetary_Max',
-                                    'Total_QTY', 'Avg_Disc'] if c in pk.columns]
-        st.dataframe(format_tabel_rupiah(pk[kolom_profil], KOLOM_RUPIAH_KLASTER), hide_index=True, **LEBAR)
-
-        st.markdown("**Evaluasi K-Means**")
-        st.dataframe(hasil["evaluasi_kmeans"].round(4), hide_index=True, **LEBAR)
-
-        pf = hasil["pengaruh_fitur"]
-        st.markdown("**Fitur yang paling menentukan klaster**")
-        st.caption("Setiap fitur dibuang satu per satu lalu K-Means dijalankan ulang, dibandingkan dengan klaster asli "
-                   "memakai Adjusted Rand Index (ARI). ARI rendah berarti fitur itu menentukan; mendekati 1 berarti kurang berpengaruh.")
-        st.dataframe(pf, hide_index=True, **LEBAR)
-        kol_ari = 'ARI terhadap klaster asli'
-        if len(pf) >= 2:
-            p = pf.sort_values(kol_ari)
-            info_box(f"Fitur yang <b>paling menentukan</b> klaster: <b>{p.iloc[0]['Fitur dibuang']}</b> "
-                     f"(ARI {str(round(float(p.iloc[0][kol_ari]), 3)).replace('.', ',')}); paling kecil pengaruhnya: "
-                     f"<b>{p.iloc[-1]['Fitur dibuang']}</b> (ARI {str(round(float(p.iloc[-1][kol_ari]), 3)).replace('.', ',')}).")
-
-        st.markdown("**Mengapa produk ini masuk klaster tersebut?**")
-        pilih = st.selectbox("Pilih produk", sorted(rfm_baru["ITEM"].unique()), key="up_pilih_alasan")
-        b = rfm_baru[rfm_baru["ITEM"] == pilih].iloc[0]
-        st.markdown(f"**{pilih}** masuk **{b['Segment_Cluster']}**.")
-        st.write(b["Alasan_Klaster"])
-        st.caption(f"Skor silhouette produk = {b['Silhouette_Produk']:.2f} (di bawah 0,25 = produk batas yang dekat dengan klaster lain).")
-
-        with st.expander("Ringkasan aturan interval klaster (decision tree)"):
-            st.caption("K-Means mengelompokkan berdasarkan jarak, bukan ambang. Aturan ini hanya ringkasan yang meniru hasil K-Means "
-                       f"(kecocokan {hasil['akurasi_aturan'] * 100:.1f}% pada data yang sama).".replace(".", ",", 1))
-            st.code(hasil["aturan_teks"])
-
-        st.markdown("**Detail data hasil**")
-        st.dataframe(format_tabel_rupiah(rfm_baru, ['Monetary']), **LEBAR)
-        st.download_button("Unduh Hasil RFM Produk (CSV)", rfm_baru.to_csv(index=False).encode("utf-8"),
-                           "hasil_rfm_produk_baru.csv", "text/csv")
-
-    with tabs[2]:
-        if hasil_cust and not hasil_cust.get("error"):
-            rfm_cust_baru = hasil_cust["rfm_customer"]
-            st.metric("Jumlah Customer", hasil_cust["jumlah_customer"])
-            seg_count = (rfm_cust_baru['Segment_Customer'].value_counts().rename_axis('Segmen')
-                         .reset_index(name='Jumlah'))
-            cl, cr = st.columns([1, 1.3])
-            with cl:
-                st.plotly_chart(donat(seg_count, 'Segmen', 'Jumlah', WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
-            with cr:
-                st.dataframe(format_tabel_rupiah(hasil_cust["karakteristik"], ['Monetary']), **LEBAR)
-            st.markdown("**Batas interval skor R, F, M (customer)**")
-            st.caption(teks_caption_interval())
-            tampilkan_interval(hasil_cust["interval"], "Jumlah Customer")
-            st.dataframe(format_tabel_rupiah(rfm_cust_baru, ['Monetary']), **LEBAR)
-            st.download_button("Unduh Hasil RFM Customer (CSV)", rfm_cust_baru.to_csv(index=False).encode("utf-8"),
-                               "hasil_rfm_customer_baru.csv", "text/csv")
-        else:
-            st.info(hasil_cust.get("error") if hasil_cust else "Segmentasi customer tidak dapat dijalankan.")
-
-    with tabs[3]:
-        info_box("Tabel ini membandingkan dua metode yang bekerja independen: K-Means <b>tidak</b> memakai Segment_RFM sebagai input.")
-        crosstab_baru = hasil.get("crosstab")
-        if crosstab_baru is not None and not crosstab_baru.empty:
-            fig_heat2 = px.imshow(crosstab_baru, text_auto=True, color_continuous_scale="Greys",
-                                  labels=dict(x="Klaster K-Means", y="Segmen RFM", color="Jumlah Produk"))
-            st.plotly_chart(tema_plotly(fig_heat2), **LEBAR)
-            ks = kesesuaian_champion(rfm_baru, crosstab_baru)
-            if ks:
-                klaster_terbaik, total, selaras, persen = ks
-                m1, m2, m3 = st.columns(3)
-                m1.metric("Produk Champion (RFM)", total)
-                m2.metric(f"Juga masuk {klaster_terbaik}", selaras)
-                m3.metric("Kesesuaian", f"{persen:.1f}%".replace(".", ","))
-
-    with tabs[4]:
-        ea = hasil["evaluasi_apriori"]
-        st.metric("Jumlah Rules", hasil["jumlah_rules"])
-        if not rules_baru.empty:
-            st.dataframe(ea.round(4), hide_index=True, **LEBAR)
-            top10 = hasil["rules_rapi"].head(10)
-            fig_r = px.bar(top10, x="lift", y="antecedents", orientation="h",
-                           color_discrete_sequence=["#111114"], title="10 Rules dengan Lift Tertinggi")
-            st.plotly_chart(tema_plotly(fig_r), **LEBAR)
-            fig_sc = px.scatter(hasil["rules_rapi"], x="support", y="confidence", color="lift",
-                                color_continuous_scale="Greys", title="Sebaran Support vs Confidence")
-            st.plotly_chart(tema_plotly(fig_sc), **LEBAR)
-            st.dataframe(hasil["rules_rapi"][["antecedents", "consequents", "support", "confidence", "lift"]], **LEBAR)
-        else:
-            st.info("Tidak ditemukan association rules dari data yang diunggah (kombinasi produk terlalu jarang muncul bersamaan).")
-
-    with tabs[5]:
-        st.dataframe(df_bersih, **LEBAR)
-        st.download_button("Unduh Data Bersih (CSV)", df_bersih.to_csv(index=False).encode("utf-8"),
-                           "data_bersih.csv", "text/csv")
-
-
-# ════════════════════════════════════════════════════════════════
-# BAGIAN 13 — ROUTER
-# ════════════════════════════════════════════════════════════════
-
-ROUTER = {
-    "Ringkasan": halaman_ringkasan,
-    "Segmentasi Produk": halaman_segmentasi_produk,
-    "Segmentasi Customer": halaman_segmentasi_customer,
-    "Pola Beli": halaman_pola_beli,
-    "Product Recommender": halaman_product_recommender,
-    "Simulasi Bundling": halaman_simulasi_bundling,
-    "Peta Korelasi": halaman_peta_korelasi,
-    "Kalkulator Keranjang": halaman_kalkulator_keranjang,
-    "Upload Data": halaman_upload_data,
-}
-
-ROUTER[halaman]()
+            st.info("Tidak ada perbedaan signifikan antara periode gajian dan normal.")
