@@ -1,8 +1,11 @@
 """
 Dashboard Analisis Penjualan PT Duta Buana Perkasa
 ====================================================
-Tema: Clean White, Futuristic Red Accent, Grid Layout.
-Logika pipeline 100% LENGKAP dan TIDAK diubah.
+Tema: referensi "Exylon" — latar biru muda lembut, kartu putih membulat,
+navigasi pil di atas, aksen biru. Logika pipeline tidak diubah.
+
+Jalankan:  streamlit run app.py
+Data    :  Dashboard_streamlit.xlsx (satu folder dengan app.py)
 """
 
 import os
@@ -10,12 +13,14 @@ import re
 import time
 import base64
 import io
+from datetime import datetime
 
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+from scipy.interpolate import PchipInterpolator
 from sklearn.preprocessing import QuantileTransformer
 from sklearn.cluster import KMeans
 from sklearn.tree import DecisionTreeClassifier, export_text
@@ -25,21 +30,27 @@ from mlxtend.frequent_patterns import apriori, association_rules
 
 _VER_ST = tuple(int(p) for p in re.findall(r"\d+", st.__version__)[:2])
 LEBAR = {'width': 'stretch'} if _VER_ST >= (1, 50) else {'use_container_width': True}
+CFG = {"displayModeBar": False}
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 1 — STYLING CLEAN WHITE & RED ACCENT
+# BAGIAN 1 — TEMA & HELPER TAMPILAN
 # ════════════════════════════════════════════════════════════════
+
+BIRU = "#2563EB"
+BIRU_TUA = "#1E40AF"
 
 URUTAN_SEGMEN = ['Champion', 'High Performer', 'Growing', 'At Risk', 'Dormant']
-WARNA_SEGMEN = {'Champion': '#EF4444', 'High Performer': '#F59E0B', 'Growing': '#3B82F6',
-                'At Risk': '#8B5CF6', 'Dormant': '#9CA3AF'}
-WARNA_KLASTER = {'Kelompok A': '#EF4444', 'Kelompok B': '#F59E0B', 'Kelompok C': '#3B82F6',
-                 'Kelompok D': '#8B5CF6', 'Kelompok E': '#EC4899', 'Kelompok F': '#06B6D4',
-                 'Kelompok G': '#F97316', 'Kelompok H': '#84CC16', 'Kelompok I': '#6366F1'}
+WARNA_SEGMEN = {'Champion': '#1E40AF', 'High Performer': '#3B82F6', 'Growing': '#93C5FD',
+                'At Risk': '#F59E0B', 'Dormant': '#CBD5E1'}
+WARNA_KLASTER = {'Kelompok A': '#1E40AF', 'Kelompok B': '#3B82F6', 'Kelompok C': '#06B6D4',
+                 'Kelompok D': '#8B5CF6', 'Kelompok E': '#F59E0B', 'Kelompok F': '#10B981',
+                 'Kelompok G': '#EC4899', 'Kelompok H': '#64748B', 'Kelompok I': '#84CC16'}
 
 NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
               'Agustus', 'September', 'Oktober', 'November', 'Desember']
+HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+HARI_PANJANG = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 
 KOLOM_RUPIAH_KLASTER = ['Monetary', 'Monetary_Median', 'Monetary_Min', 'Monetary_Max']
 
@@ -48,240 +59,183 @@ def apply_custom_theme():
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
 
-        /* ── Global ── */
-        html, body, [class*="css"], .stApp, .stMarkdown, p, span, div, label, input, button {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        html, body, .stApp, .stMarkdown, p, label, button, input, textarea,
+        h1, h2, h3, h4, h5, h6, [data-testid="stMetricValue"], [data-testid="stMetricLabel"],
+        [data-baseweb="select"] div, [data-baseweb="tab"] {
+            font-family: 'Urbanist', 'Segoe UI', system-ui, sans-serif !important;
             -webkit-font-smoothing: antialiased;
         }
-        
-        .stApp { background: #F8FAFC; }
-        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
-        [data-testid="stSidebarCollapseButton"], [data-testid="collapsedControl"],
-        button[kind="header"], [data-testid="stSidebarNav"] { display: none !important; }
 
+        /* ── Latar: biru muda berkabut ── */
+        .stApp {
+            background:
+                radial-gradient(1100px 520px at 8% -8%, #DDE9FB 0%, rgba(221,233,251,0) 62%),
+                radial-gradient(900px 480px at 100% 4%, #D6E5FB 0%, rgba(214,229,251,0) 58%),
+                #F4F8FD;
+        }
+        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
+        section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+        [data-testid="collapsedControl"], [data-testid="stSidebarNav"] { display: none !important; }
         .block-container {
-            padding-top: 2rem !important;
-            padding-bottom: 2rem !important;
-            padding-left: 2rem !important;
-            padding-right: 2rem !important;
-            max-width: 1400px;
+            padding: 1.3rem 2.4rem 2.5rem 2.4rem !important;
+            max-width: 1360px;
         }
 
         /* ── Tipografi ── */
-        h1, h2, h3, h4, h5, h6,
-        .stMarkdown h1, .stMarkdown h2, .stMarkdown h3,
-        .stMarkdown h4, .stMarkdown h5, .stMarkdown h6,
-        [data-testid="stHeading"], [data-testid="stSubheader"] {
-            color: #0F172A !important;
-            font-weight: 700 !important;
-            letter-spacing: -0.4px;
+        h1, h2, h3, h4 { color: #0F172A !important; letter-spacing: -0.3px; }
+        .stMarkdown p, .stMarkdown li { color: #475569; }
+        .page-title {
+            font-size: 42px !important; font-weight: 500 !important; letter-spacing: -1.4px !important;
+            color: #0F172A !important; margin: 6px 0 4px 0 !important; padding: 0 !important; line-height: 1.1;
         }
-        h1 { font-size: 28px !important; }
-        .stMarkdown p, .stMarkdown li, .stMarkdown span { color: #475569; }
+        .page-sub { color: #64748B; font-size: 14px; margin: 0 0 14px 2px; }
+        .card-title { font-size: 15px; font-weight: 700; color: #0F172A; margin: 2px 0 0 0; }
+        .card-sub { font-size: 12px; color: #94A3B8; font-weight: 500; }
 
-        /* ── CARD FRAMING (Kunci Desain) ── */
+        /* ── Kartu ── */
         div[data-testid="stVerticalBlockBorderWrapper"] {
-            background-color: #FFFFFF !important;
-            border: 1px solid #F1F5F9 !important;
-            border-radius: 20px !important;
-            padding: 1.5rem !important;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02) !important;
-            transition: all 0.3s ease !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025) !important;
-            border-color: #E2E8F0 !important;
+            background: rgba(255,255,255,0.93) !important;
+            border: 1px solid rgba(255,255,255,0.95) !important;
+            border-radius: 22px !important;
+            padding: 1.15rem 1.35rem !important;
+            box-shadow: 0 1px 2px rgba(30,64,175,0.04), 0 14px 34px -14px rgba(37,99,235,0.16) !important;
         }
 
-        /* ── KPI CARD ── */
-        [data-testid="stMetric"] {
-            background-color: transparent;
-            border: none;
-            padding: 0;
-            box-shadow: none;
-        }
-        [data-testid="stMetricLabel"] {
-            color: #64748B !important;
-            font-weight: 500 !important;
-            font-size: 13px !important;
-        }
-        [data-testid="stMetricValue"] {
-            color: #0F172A !important;
-            font-weight: 700 !important;
-            font-size: 24px !important;
-            letter-spacing: -0.5px;
-        }
+        /* ── Bilah atas ── */
+        .logo { display: flex; align-items: center; gap: 8px; height: 44px;
+                font-weight: 800; font-size: 18px; color: #0F172A; letter-spacing: -0.4px; }
+        .topright { display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 44px; }
+        .jam { font-size: 12px; color: #64748B; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%;
+                  background: linear-gradient(135deg, #60A5FA, #1E40AF);
+                  color: #fff; font-weight: 800; font-size: 13px;
+                  display: flex; align-items: center; justify-content: center;
+                  border: 2px solid #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
 
-        /* ── Sidebar ── */
-        section[data-testid="stSidebar"] {
-            background: #FFFFFF !important;
-            border-right: 1px solid #F1F5F9;
-            min-width: 240px !important;
-            max-width: 240px !important;
+        /* ── Navigasi pil (st.radio horizontal) ── */
+        div[data-testid="stRadio"] > div[role="radiogroup"] { gap: 4px; flex-wrap: wrap; align-items: center; }
+        div[data-testid="stRadio"] label[data-baseweb="radio"] {
+            background: transparent; border-radius: 999px; padding: 9px 16px; margin: 0; cursor: pointer;
+            transition: background .15s ease;
         }
-        section[data-testid="stSidebar"] > div:first-child { padding: 1.5rem 1rem !important; }
-        section[data-testid="stSidebar"] * { color: #475569 !important; }
-        section[data-testid="stSidebar"] .stButton { margin: 0 0 4px 0 !important; }
-        section[data-testid="stSidebar"] .stButton > button {
-            background: transparent !important;
-            color: #475569 !important;
-            border: none !important;
-            border-radius: 10px !important;
-            text-align: left !important;
-            justify-content: flex-start !important;
-            font-weight: 500 !important;
-            font-size: 13px !important;
-            padding: 10px 14px !important;
-            width: 100%;
-            transition: all 0.2s ease !important;
+        div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child { display: none !important; }
+        div[data-testid="stRadio"] label[data-baseweb="radio"] p {
+            font-size: 13px; font-weight: 600; color: #64748B; margin: 0;
         }
-        section[data-testid="stSidebar"] .stButton > button:hover {
-            background: #F8FAFC !important;
-            color: #0F172A !important;
+        div[data-testid="stRadio"] label[data-baseweb="radio"]:hover { background: rgba(37,99,235,0.07); }
+        div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+            background: #2563EB; box-shadow: 0 6px 16px -4px rgba(37,99,235,0.55);
         }
-        section[data-testid="stSidebar"] .stButton > button[kind="primary"],
-        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
-            background: #EF4444 !important;
-            color: #FFFFFF !important;
-            font-weight: 600 !important;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-        }
-        section[data-testid="stSidebar"] .stButton > button[kind="primary"] *,
-        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] * {
-            color: #FFFFFF !important;
-        }
+        div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p { color: #FFFFFF; }
 
-        /* ── Tombol Umum ── */
-        .stButton > button {
-            background: #EF4444;
-            color: #FFFFFF;
-            border-radius: 10px;
-            border: none;
-            font-weight: 600;
-            font-size: 13px;
-            padding: 10px 20px;
-            transition: all 0.2s ease;
-        }
-        .stButton > button:hover {
-            background: #DC2626;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-        }
+        /* ── Rel ikon kiri (dekoratif) ── */
+        .rail { position: fixed; left: 14px; top: 46%; transform: translateY(-50%);
+                display: flex; flex-direction: column; gap: 18px; z-index: 5; }
+        .rail span { color: #94A3B8; font-size: 13px; line-height: 1; }
+        .rail span.on { color: #EF4444; }
+        @media (max-width: 1280px) { .rail { display: none; } }
 
-        /* ── Tabs ── */
-        div[data-baseweb="tab-list"] {
-            gap: 24px;
-            border-bottom: 1px solid #F1F5F9;
-            padding-bottom: 0;
+        /* ── Jalur KPI ── */
+        .kpi-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            background: rgba(255,255,255,0.93); border: 1px solid rgba(255,255,255,0.95);
+            border-radius: 22px; padding: 18px 8px;
+            box-shadow: 0 1px 2px rgba(30,64,175,0.04), 0 14px 34px -14px rgba(37,99,235,0.16);
         }
-        div[data-baseweb="tab-list"] button {
-            background: transparent !important;
-            border: none !important;
-            border-bottom: 2px solid transparent !important;
-            border-radius: 0 !important;
-            padding: 10px 0 !important;
-            font-weight: 500 !important;
-            font-size: 14px !important;
-            color: #64748B !important;
-        }
-        div[data-baseweb="tab-list"] button:hover {
-            color: #0F172A !important;
-        }
-        div[data-baseweb="tab-list"] button[aria-selected="true"] {
-            color: #EF4444 !important;
-            border-bottom: 2px solid #EF4444 !important;
-            font-weight: 600 !important;
-        }
+        .kpi-item { padding: 2px 26px; border-left: 1px solid #EEF2F9; }
+        .kpi-item:first-child { border-left: none; }
+        .kpi-label { font-size: 12px; color: #94A3B8; font-weight: 600; margin-bottom: 6px; }
+        .kpi-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+        .kpi-val { font-size: 25px; font-weight: 700; color: #0F172A; letter-spacing: -0.8px; }
+        .kpi-tag { font-size: 10px; font-weight: 700; color: #64748B; background: #EEF2F9;
+                   border-radius: 6px; padding: 2px 6px; }
+        .delta { font-size: 11px; font-weight: 700; }
+        .delta.up { color: #2563EB; } .delta.down { color: #EF4444; }
+        @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); row-gap: 14px; } }
 
-        /* ── DataFrame & Dropdown ── */
-        [data-testid="stDataFrame"] {
-            border: 1px solid #F1F5F9;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #FFFFFF;
+        /* ── Angka ringkas di kartu ── */
+        .stat-row { display: flex; gap: 34px; margin: 6px 0 2px 0; }
+        .stat-lbl { font-size: 12px; color: #94A3B8; font-weight: 600; }
+        .stat-val { font-size: 22px; font-weight: 700; color: #0F172A; letter-spacing: -0.6px; }
+        .circle-btn { width: 30px; height: 30px; border-radius: 50%; background: #F1F5FB; color: #475569;
+                      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; float: right; }
+
+        /* ── Hex legend ── */
+        .legend { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+        .legend .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #475569; font-weight: 600; }
+        .legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .legend .val { color: #94A3B8; font-weight: 600; }
+
+        /* ── Status segmen ── */
+        .pill-blue { display: flex; align-items: center; justify-content: space-between; background: #2563EB;
+                     color: #fff; border-radius: 999px; padding: 7px 8px 7px 18px; font-weight: 700; font-size: 13px;
+                     margin: 12px 0 14px 0; box-shadow: 0 8px 18px -8px rgba(37,99,235,0.7); }
+        .pill-arrow { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #2563EB;
+                      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+        .blocks { display: flex; gap: 8px; height: 150px; }
+        .blocks div { border-radius: 18px; min-width: 38px; }
+        .legend3 { display: flex; justify-content: space-between; margin-top: 14px; gap: 8px; }
+        .legend3 .lg-l { font-size: 11px; color: #94A3B8; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .legend3 .lg-l i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+        .legend3 .lg-v { font-size: 13px; font-weight: 700; color: #0F172A; margin-top: 2px; }
+
+        /* ── Batang hari ── */
+        .bars { display: flex; gap: 10px; margin-top: 34px; }
+        .bar-col { flex: 1; }
+        .bar-wrap { height: 150px; display: flex; align-items: flex-end; }
+        .bar { width: 100%; border-radius: 10px; background: #D8E6FC; position: relative; }
+        .bar.peak { background: #1D4ED8; }
+        .bar-badge { position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+                     background: #1E40AF; color: #fff; font-size: 10px; font-weight: 700;
+                     padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+        .bar-lbl { margin-top: 8px; font-size: 11px; color: #94A3B8; text-align: center; font-weight: 600; }
+
+        /* ── Kontrol Streamlit ── */
+        .stButton > button, .stDownloadButton > button {
+            background: #2563EB; color: #fff; border: none; border-radius: 999px;
+            font-weight: 700; font-size: 13px; padding: 9px 22px;
+            box-shadow: 0 8px 18px -8px rgba(37,99,235,0.7);
         }
+        .stButton > button:hover { background: #1D4ED8; color: #fff; }
         [data-baseweb="select"] > div {
-            background: #FFFFFF !important;
-            border: 1px solid #E2E8F0 !important;
-            border-radius: 10px !important;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            background: #FFFFFF !important; border: 1px solid #E6EDF7 !important;
+            border-radius: 999px !important; min-height: 38px; font-size: 13px; font-weight: 600;
         }
-        [data-baseweb="select"] span { color: #0F172A !important; }
+        [data-baseweb="select"] span, [data-baseweb="select"] div { color: #334155 !important; }
         [data-baseweb="select"] svg { fill: #64748B !important; }
-        div[data-baseweb="popover"] {
-            background: #FFFFFF !important;
-            border-radius: 12px !important;
-            border: 1px solid #E2E8F0 !important;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05) !important;
-        }
-        li[role="option"] { background: #FFFFFF !important; color: #0F172A !important; padding: 10px 16px !important; }
-        li[role="option"]:hover { background: #F8FAFC !important; }
+        div[data-baseweb="popover"] ul { border-radius: 14px; }
+        li[role="option"] { font-size: 13px; }
 
-        /* ── Slider ── */
-        [data-testid="stSlider"] [role="slider"] { background: #EF4444 !important; }
-        .stSlider [data-baseweb="slider"] > div > div { background: #EF4444 !important; }
+        [data-testid="stMetricLabel"] p { color: #94A3B8 !important; font-weight: 600 !important; font-size: 12px !important; }
+        [data-testid="stMetricValue"] { color: #0F172A !important; font-weight: 700 !important;
+                                        font-size: 25px !important; letter-spacing: -0.8px; }
 
-        /* ── Brand Header & Hero ── */
-        .brand-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-        .brand-header .logo-box {
-            width: 36px; height: 36px; border-radius: 8px; background: #EF4444;
-            display: flex; align-items: center; justify-content: center;
-            color: #FFFFFF; font-weight: 700; font-size: 16px;
-        }
-        .brand-header .brand-text h2 { margin: 0; color: #0F172A; font-size: 18px; font-weight: 700; }
-        
-        .hero-banner {
-            position: relative; border-radius: 20px; overflow: hidden;
-            margin-bottom: 24px; height: 180px;
-            background: linear-gradient(135deg, #EF4444 0%, #991B1B 100%);
-            display: flex; align-items: center; padding: 0 40px;
-            box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.3);
-        }
-        .hero-content h1 { color: #FFFFFF !important; font-size: 32px; margin: 0 0 8px 0; font-weight: 800; }
-        .hero-content p { color: #FEE2E2; font-size: 14px; margin: 0; font-weight: 500; }
-        
-        hr { border: none; border-top: 1px solid #F1F5F9; margin: 24px 0; }
-        
+        div[data-baseweb="tab-list"] { gap: 22px; border-bottom: 1px solid #E6EDF7; }
+        div[data-baseweb="tab-list"] button { background: transparent !important; padding: 10px 0 !important; }
+        div[data-baseweb="tab-list"] button p { font-weight: 600 !important; font-size: 14px !important; color: #64748B; }
+        div[data-baseweb="tab-list"] button[aria-selected="true"] p { color: #2563EB !important; }
+        div[data-baseweb="tab-highlight"] { background-color: #2563EB !important; }
+
+        [data-testid="stDataFrame"] { border: 1px solid #EEF2F9; border-radius: 14px; overflow: hidden; }
+        [data-testid="stFileUploader"] section { border-radius: 16px; background: #F8FAFF; border: 1px dashed #BFD3F5; }
+
+        hr { border: none; border-top: 1px solid #EEF2F9; margin: 16px 0; }
+
         .info-box {
-            background: #F8FAFC; border: 1px solid #F1F5F9; border-left: 4px solid #EF4444;
-            border-radius: 10px; padding: 16px 20px; margin: 16px 0;
-            font-size: 13px; color: #0F172A; line-height: 1.6;
+            background: #F3F7FF; border: 1px solid #E1EBFC; border-left: 4px solid #2563EB;
+            border-radius: 12px; padding: 14px 18px; margin: 12px 0; font-size: 13px; color: #1E293B; line-height: 1.6;
         }
         .kartu-insight {
-            background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 12px;
-            padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;
-            font-size: 13px; color: #0F172A; line-height: 1.5;
+            background: #F8FAFF; border: 1px solid #E6EDF7; border-radius: 14px;
+            padding: 14px 18px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px;
+            font-size: 13px; color: #1E293B; line-height: 1.5;
         }
-        .kartu-insight .ikon { font-size: 18px; }
+        .kartu-insight .ikon { font-size: 17px; }
         </style>
         """,
         unsafe_allow_html=True
-    )
-
-
-def render_brand_header():
-    st.markdown(
-        """
-        <div class="brand-header">
-            <div class="logo-box">D</div>
-            <div class="brand-text"><h2>PT Duta Buana Perkasa</h2></div>
-        </div>
-        """, unsafe_allow_html=True
-    )
-
-
-def render_hero_banner():
-    st.markdown(
-        """
-        <div class="hero-banner">
-            <div class="hero-content">
-                <h1>Dashboard Analisis</h1>
-                <p>Pantau performa penjualan, segmentasi pelanggan, dan pola pembelian secara real-time.</p>
-            </div>
-        </div>
-        """, unsafe_allow_html=True
     )
 
 
@@ -333,12 +287,13 @@ def tema_plotly(fig, judul=None):
     fig.update_layout(
         template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", color="#0F172A", size=12),
-        title=dict(text=judul, font=dict(size=14, color="#0F172A", family="Inter")) if judul else None,
+        font=dict(family="Urbanist, sans-serif", color="#0F172A", size=12),
+        title=dict(text=judul, font=dict(size=14, color="#0F172A")) if judul else None,
         margin=dict(t=30 if judul else 10, b=20, l=10, r=10),
-        colorway=["#EF4444", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899", "#06B6D4"],
-        xaxis=dict(gridcolor="#F1F5F9", linecolor="#E2E8F0", zeroline=False, showgrid=False),
-        yaxis=dict(gridcolor="#F1F5F9", linecolor="#E2E8F0", zeroline=False),
+        colorway=["#2563EB", "#60A5FA", "#1E40AF", "#93C5FD", "#06B6D4", "#8B5CF6"],
+        xaxis=dict(gridcolor="#EEF2F9", linecolor="#E6EDF7", zeroline=False, showgrid=False),
+        yaxis=dict(gridcolor="#EEF2F9", linecolor="#E6EDF7", zeroline=False),
+        hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, bordercolor="#E6EDF7"),
         separators=",.",
     )
     return fig
@@ -348,7 +303,7 @@ def donat(df_in, nama, nilai, peta, urutan=None):
     fig = px.pie(df_in, names=nama, values=nilai, hole=0.7, color=nama,
                  color_discrete_map=peta, category_orders={nama: urutan} if urutan else None)
     fig.update_traces(textinfo="percent", textposition="inside", sort=False,
-                      textfont=dict(family="Inter", size=12, color="#FFFFFF"),
+                      textfont=dict(family="Urbanist", size=12, color="#FFFFFF"),
                       marker=dict(line=dict(color="#FFFFFF", width=2)))
     fig.update_layout(showlegend=True, legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5))
     return tema_plotly(fig)
@@ -362,7 +317,7 @@ def bar_warna(df_idx, kolom, judul, peta):
         judul = judul + " (Rp juta)"
     fig = px.bar(d, x=nama, y=kolom, color=nama, color_discrete_map=peta, title=judul)
     fig.update_layout(showlegend=False, xaxis_title=None,
-                      title=dict(font=dict(size=13, family="Inter", color="#0F172A")))
+                      title=dict(font=dict(size=13, family="Urbanist", color="#0F172A")))
     return tema_plotly(fig)
 
 
@@ -378,10 +333,10 @@ def info_box(teks_html: str):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 2 — PIPELINE DATA (100% TETAP SAMA)
+# BAGIAN 2 — PIPELINE DATA
 # ════════════════════════════════════════════════════════════════
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "Dashboard_streamlit.xlsx")
+DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Dashboard_streamlit.xlsx")
 FEATS_KMEANS = ['Recency', 'Frequency', 'Monetary']
 MIN_SUPPORT, MIN_CONFIDENCE, MIN_LIFT = 0.02, 0.30, 1.2
 KOLOM_MENTAH_ASLI = ['NO_INVOICE','TANGGAL','NO_CUSTOMER','NAMA_CUSTOMER',
@@ -625,7 +580,7 @@ def _bersihkan_data_mentah(df_upload):
     n_sebelum_dup = len(df)
     df = df.drop_duplicates(subset=['NO_INVOICE', 'ITEM', 'QTY', 'HARGA_JUAL'], keep='first')
     n_dup_dropped = n_sebelum_dup - len(df)
-  df['TANGGAL'] = pd.to_datetime(df['TANGGAL'], errors='coerce')
+    df['TANGGAL'] = pd.to_datetime(df['TANGGAL'], errors='coerce')
     n_tgl_salah = int(df['TANGGAL'].isna().sum())
     df = df.dropna(subset=['TANGGAL'])
     df['QTY'] = pd.to_numeric(df['QTY'], errors='coerce')
@@ -784,46 +739,50 @@ def simpan_ke_excel(hasil, path=DATA_PATH):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 3 — KONFIGURASI HALAMAN & NAVIGASI
+# BAGIAN 3 — KONFIGURASI HALAMAN, BILAH ATAS & NAVIGASI
 # ════════════════════════════════════════════════════════════════
 
-st.set_page_config(page_title="Dashboard PT Duta Buana Perkasa", page_icon="🔴",
-                   layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Dashboard PT Duta Buana Perkasa", page_icon="🔷",
+                   layout="wide", initial_sidebar_state="collapsed")
 apply_custom_theme()
 
 MENU = ["Ringkasan", "Segmentasi Produk", "Segmentasi Customer", "Pola Beli",
         "Product Recommender", "Simulasi Bundling", "Peta Korelasi",
         "Kalkulator Keranjang", "Upload Data"]
 
-if "halaman_aktif" not in st.session_state:
-    st.session_state.halaman_aktif = MENU[0]
+LABEL_NAV = {"Ringkasan": "Dashboard", "Segmentasi Produk": "Produk", "Segmentasi Customer": "Customer",
+             "Pola Beli": "Pola Beli", "Product Recommender": "Rekomendasi", "Simulasi Bundling": "Bundling",
+             "Peta Korelasi": "Korelasi", "Kalkulator Keranjang": "Keranjang", "Upload Data": "Upload"}
 
-with st.sidebar:
-    st.markdown(
-        """
-        <div style="padding: 8px 4px 24px 4px;">
-            <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:32px; height:32px; border-radius:8px; background:#EF4444;
-                            display:flex; align-items:center; justify-content:center;
-                            color:#fff; font-weight:800; font-size:14px;">D</div>
-                <div style="font-size:14px; font-weight:700; color:#0F172A;">Duta Buana</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    for item in MENU:
-        aktif = (item == st.session_state.halaman_aktif)
-        if st.button(item, key=f"nav_{item}", type="primary" if aktif else "secondary", **LEBAR):
-            st.session_state.halaman_aktif = item
-            st.rerun()
+_LOGO_SVG = ('<svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="#2563EB" stroke-width="3.2" '
+             'stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/><path d="M13 2l7 7-7 7"/></svg>')
+_JAM_SVG = ('<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2" '
+            'stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
 
-halaman = st.session_state.halaman_aktif
+
+def render_topbar():
+    s = datetime.now()
+    teks = f"{HARI_PANJANG[s.weekday()]}, {s.day} {NAMA_BULAN[s.month - 1][:3]} {s.year} · {s:%H.%M}"
+    c1, c2, c3 = st.columns([1.7, 7.4, 2.9])
+    with c1:
+        st.markdown(f'<div class="logo">{_LOGO_SVG}Duta Buana</div>'
+                    '<div class="rail"><span>▣</span><span class="on">●</span><span>○</span><span>◌</span><span>◍</span></div>',
+                    unsafe_allow_html=True)
+    with c2:
+        pilih = st.radio("Navigasi", MENU, key="halaman_aktif", horizontal=True,
+                         label_visibility="collapsed", format_func=lambda m: LABEL_NAV[m])
+    with c3:
+        st.markdown(f'<div class="topright"><span class="jam">{_JAM_SVG}{teks}</span>'
+                    '<div class="avatar">D</div></div>', unsafe_allow_html=True)
+    return pilih
+
+
+halaman = render_topbar()
 
 
 def judul_halaman(teks, sub=None):
-    render_brand_header()
-    st.title(teks)
-    if sub:
-        st.caption(sub)
+    st.markdown(f'<h1 class="page-title">{teks}</h1>' + (f'<div class="page-sub">{sub}</div>' if sub else ''),
+                unsafe_allow_html=True)
 
 
 def _data():
@@ -835,70 +794,323 @@ def _urut_segmen(rfm):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 4 — RINGKASAN
+# BAGIAN 4 — RINGKASAN (LAYOUT REFERENSI)
 # ════════════════════════════════════════════════════════════════
 
+def _nilai_kpi(d):
+    return [d["HARGA_JUAL"].sum(), d["NO_INVOICE"].nunique(), d["ITEM"].nunique(), d["NO_CUSTOMER"].nunique()]
+
+
+def _delta(cur, prev):
+    if prev is None or prev == 0:
+        return None
+    return (cur - prev) / prev * 100
+
+
+def kpi_strip(item):
+    html = '<div class="kpi-strip">'
+    for label, nilai, tag, d in item:
+        if d is None:
+            dh = ''
+        else:
+            kls = 'up' if d >= 0 else 'down'
+            panah = '▲' if d >= 0 else '▼'
+            dh = f'<span class="delta {kls}">{panah} {_id(abs(d), 1)}%</span>'
+        html += (f'<div class="kpi-item"><div class="kpi-label">{label}</div><div class="kpi-row">'
+                 f'<span class="kpi-val">{nilai}</span><span class="kpi-tag">{tag}</span>{dh}</div></div>')
+    st.markdown(html + '</div>', unsafe_allow_html=True)
+
+
+def _norm01(v):
+    v = np.asarray(v, dtype=float)
+    r = v.max() - v.min()
+    return (v - v.min()) / (r if r else 1.0)
+
+
+def _halus(idx, y, xs):
+    if len(idx) >= 3:
+        return PchipInterpolator(idx, y)(xs)
+    return np.interp(xs, idx, y)
+
+
+def grafik_laporan(tr, mode):
+    """Dua kurva bergelombang dengan area titik-titik di antaranya (gaya referensi)."""
+    kunci = tr["TANGGAL"].dt.to_period("W" if mode == "Mingguan" else "M").dt.start_time
+    g = tr.groupby(kunci).agg(Revenue=("HARGA_JUAL", "sum"), Invoice=("NO_INVOICE", "nunique")).reset_index()
+    g.columns = ["Mulai", "Revenue", "Invoice"]
+    if mode == "Mingguan":
+        g = g.tail(26)
+    n = len(g)
+    if n < 2:
+        return None
+    if mode == "Mingguan":
+        label = [f"{t.day} {NAMA_BULAN[t.month - 1][:3]}" for t in g["Mulai"]]
+    else:
+        label = [f"{NAMA_BULAN[t.month - 1][:3]} {str(t.year)[2:]}" for t in g["Mulai"]]
+
+    y1 = 0.38 + 0.52 * _norm01(g["Revenue"])
+    y2 = 0.06 + 0.46 * _norm01(g["Invoice"])
+    idx = np.arange(n)
+    xs = np.linspace(0, n - 1, 150)
+    y1d, y2d = _halus(idx, y1, xs), _halus(idx, y2, xs)
+
+    k = 8
+    t = np.linspace(0, 1, k)[None, :]
+    Y = y2d[:, None] + (y1d - y2d)[:, None] * t
+    X = np.repeat(xs[:, None], k, axis=1)
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=X.ravel(), y=Y.ravel(), mode="markers", hoverinfo="skip",
+                             marker=dict(size=2.4, color="#C5D4EE")))
+    fig.add_trace(go.Scatter(x=xs, y=y2d, mode="markers", hoverinfo="skip",
+                             marker=dict(size=3.2, color="#9DB8E8")))
+    fig.add_trace(go.Scatter(x=xs, y=y1d, mode="markers", hoverinfo="skip",
+                             marker=dict(size=3.4, color=BIRU)))
+
+    im = int(np.argmax(g["Revenue"].values))
+    fig.add_trace(go.Scatter(x=[im], y=[y1[im]], mode="markers", hoverinfo="skip",
+                             marker=dict(size=11, color="#FFFFFF", line=dict(color=BIRU, width=3))))
+    fig.add_trace(go.Scatter(x=[im], y=[y2[im]], mode="markers", hoverinfo="skip",
+                             marker=dict(size=9, color="#FFFFFF", line=dict(color="#9DB8E8", width=3))))
+    anchor = "left" if im < n * 0.15 else ("right" if im > n * 0.85 else "center")
+    fig.add_annotation(
+        x=im, y=y1[im], yshift=52, showarrow=False, xanchor=anchor, align="left",
+        text=(f"<span style='color:#94A3B8'>{label[im]}</span><br>"
+              f"<b>Revenue&nbsp;&nbsp;{format_rupiah_singkat(g['Revenue'].iloc[im])}</b><br>"
+              f"<b>Invoice&nbsp;&nbsp;&nbsp;{_id(g['Invoice'].iloc[im])}</b>"),
+        bgcolor="#FFFFFF", bordercolor="#E6EDF7", borderwidth=1, borderpad=9,
+        font=dict(size=11, color="#0F172A", family="Urbanist"))
+
+    pos = np.unique(np.linspace(0, n - 1, min(n, 7)).round().astype(int))
+    fig.update_layout(
+        height=290, showlegend=False, dragmode=False,
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(t=6, b=6, l=4, r=4),
+        font=dict(family="Urbanist, sans-serif", color="#94A3B8", size=11),
+        xaxis=dict(tickmode="array", tickvals=pos, ticktext=[label[i] for i in pos],
+                   showgrid=False, zeroline=False, showline=False, fixedrange=True),
+        yaxis=dict(visible=False, range=[0, 1.7], fixedrange=True))
+    return fig, float(g["Revenue"].sum()), int(tr["NO_INVOICE"].nunique())
+
+
+def grafik_hex(df):
+    """Hex-bin ala referensi: gumpalan biru di tengah, memudar ke tepi."""
+    if df is None or len(df) < 3:
+        return None
+    x = np.log1p(df["Frequency"].astype(float).clip(lower=0))
+    y = np.log1p(df["Monetary"].astype(float).clip(lower=0))
+    zx = ((x - x.mean()) / (x.std() or 1.0)).to_numpy()
+    zy = ((y - y.mean()) / (y.std() or 1.0)).to_numpy()
+
+    s = 0.34
+    q = (np.sqrt(3) / 3 * zx - zy / 3) / s
+    r = (2 / 3 * zy) / s
+    cx_, cz_ = q, r
+    cy_ = -cx_ - cz_
+    rx, ry, rz = np.round(cx_), np.round(cy_), np.round(cz_)
+    dx, dy, dz = abs(rx - cx_), abs(ry - cy_), abs(rz - cz_)
+    c1 = (dx > dy) & (dx > dz)
+    c2 = (~c1) & (dy > dz)
+    rx = np.where(c1, -ry - rz, rx)
+    rz = np.where(~c1 & ~c2, -rx - ry, rz)
+
+    h = pd.DataFrame({"q": rx, "r": rz}).value_counts().reset_index(name="n")
+    h["cx"] = s * np.sqrt(3) * (h["q"] + h["r"] / 2)
+    h["cy"] = s * 1.5 * h["r"]
+    h["rasio"] = h["n"] / h["n"].max()
+
+    warna = ["#EAF2FF", "#CADDFB", "#98BBF7", "#4F88EE", "#1E40AF"]
+    batas = [0.0, 0.15, 0.3, 0.55, 0.8, 1.01]
+    ang = np.deg2rad(60 * np.arange(7) - 30)
+    fig = go.Figure()
+    for lv in range(5):
+        sub = h[(h["rasio"] >= batas[lv]) & (h["rasio"] < batas[lv + 1])]
+        if sub.empty:
+            continue
+        xs, ys = [], []
+        for _, b in sub.iterrows():
+            xs += list(b["cx"] + s * np.cos(ang)) + [None]
+            ys += list(b["cy"] + s * np.sin(ang)) + [None]
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", fill="toself", fillcolor=warna[lv],
+                                 line=dict(color="#FFFFFF", width=1.4), hoverinfo="skip"))
+    fig.update_layout(height=215, showlegend=False, dragmode=False,
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      margin=dict(t=0, b=0, l=0, r=0),
+                      xaxis=dict(visible=False, fixedrange=True),
+                      yaxis=dict(visible=False, scaleanchor="x", scaleratio=1, fixedrange=True))
+    return fig
+
+
+def grafik_mingguan(tr):
+    akhir = tr["TANGGAL"].max().normalize()
+    awal = akhir - pd.Timedelta(days=6)
+    awal_prev = awal - pd.Timedelta(days=7)
+
+    def harian(a, b):
+        d = tr[(tr["TANGGAL"] >= a) & (tr["TANGGAL"] < b + pd.Timedelta(days=1))]
+        s = d.groupby(d["TANGGAL"].dt.normalize())["HARGA_JUAL"].sum()
+        return s.reindex(pd.date_range(a, b), fill_value=0)
+
+    cur = harian(awal, akhir)
+    prev = harian(awal_prev, awal - pd.Timedelta(days=1))
+    label = [HARI[d.dayofweek] for d in cur.index]
+    xs = list(range(7))
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=xs, y=prev.cumsum().values, mode="lines", line=dict(color="#BCD0F3", width=2, shape="spline"),
+                             hovertemplate="Minggu lalu: %{y:,.0f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=xs, y=cur.cumsum().values, mode="lines", line=dict(color="#1E40AF", width=2.6, shape="spline"),
+                             hovertemplate="Minggu ini: %{y:,.0f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[6], y=[cur.cumsum().values[-1]], mode="markers", hoverinfo="skip",
+                             marker=dict(size=9, color="#FFFFFF", line=dict(color="#1E40AF", width=3))))
+    fig.update_layout(
+        height=210, showlegend=False, dragmode=False, separators=",.",
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=6, b=4, l=4, r=8),
+        font=dict(family="Urbanist, sans-serif", color="#94A3B8", size=11),
+        hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, bordercolor="#E6EDF7"),
+        xaxis=dict(tickmode="array", tickvals=xs, ticktext=label, showgrid=False, zeroline=False, fixedrange=True),
+        yaxis=dict(visible=False, fixedrange=True))
+    rentang = f"{awal.day} {NAMA_BULAN[awal.month - 1][:3]} - {akhir.day} {NAMA_BULAN[akhir.month - 1][:3]}"
+    return fig, float(cur.sum()), float(prev.sum()), rentang
+
+
+def html_okupansi(tr):
+    h = tr.groupby(tr["TANGGAL"].dt.dayofweek)["HARGA_JUAL"].sum().reindex(range(7), fill_value=0)
+    mx = h.max() or 1.0
+    puncak = int(h.idxmax())
+    porsi = h[puncak] / (h.sum() or 1.0) * 100
+    batang = ""
+    for i in range(7):
+        tinggi = max(h[i] / mx * 100, 7)
+        kls = "bar peak" if i == puncak else "bar"
+        badge = f'<span class="bar-badge">{format_rupiah_singkat(h[i])}</span>' if i == puncak else ""
+        batang += (f'<div class="bar-col"><div class="bar-wrap"><div class="{kls}" style="height:{tinggi:.0f}%">{badge}</div></div>'
+                   f'<div class="bar-lbl">{HARI[i]}</div></div>')
+    return porsi, HARI_PANJANG[puncak], f'<div class="bars">{batang}</div>'
+
+
+def html_status_segmen(rfm_f):
+    hit = rfm_f["Segment_RFM"].value_counts().reindex(URUTAN_SEGMEN).dropna().astype(int)
+    top = hit.sort_values(ascending=False).head(3)
+    if top.empty:
+        return '<div class="card-sub">Belum ada data segmen.</div>'
+    warna = ["#3F7EF0", "#7FAAF6", "#B4CEFA"]
+    pill = (f'<div class="pill-blue"><span>{top.index[0]}: {_id(top.iloc[0])} produk</span>'
+            '<span class="pill-arrow">↗</span></div>')
+    blok = '<div class="blocks">' + "".join(
+        f'<div style="flex:{max(int(v), 1)};background:{warna[i]}"></div>' for i, v in enumerate(top)) + '</div>'
+    leg = '<div class="legend3">' + "".join(
+        f'<div><div class="lg-l"><i style="background:{warna[i]}"></i>{k}</div>'
+        f'<div class="lg-v">{_id(v)} produk</div></div>' for i, (k, v) in enumerate(top.items())) + '</div>'
+    return pill + blok + leg
+
+
 def halaman_ringkasan():
-    render_brand_header()
-    render_hero_banner()
     data = _data()
-    rfm = data["rfm"]; transaksi = data["transaksi"]
+    tr = data["transaksi"].copy()
+    tr["TANGGAL"] = pd.to_datetime(tr["TANGGAL"], errors="coerce")
+    tr = tr.dropna(subset=["TANGGAL"])
+    tr["BULAN"] = tr["TANGGAL"].dt.strftime("%Y-%m")
+    rfm = data["rfm"]
+    if tr.empty:
+        judul_halaman("Ringkasan")
+        st.warning("Data transaksi kosong.")
+        return
+    bulan_list = sorted(tr["BULAN"].unique())
 
-    c1, c2, c3, c4 = st.columns(4)
-    for kol, (lbl, val) in zip([c1, c2, c3, c4], [
-            ("Total Revenue", format_rupiah(data['kpi']['revenue'])),
-            ("Total Invoice", _id(data['kpi']['invoice'])),
-            ("Total Produk", _id(data['kpi']['produk'])),
-            ("Total Customer", _id(data['kpi']['customer']))]):
-        with kol:
-            with st.container(border=True):
-                st.metric(lbl, val)
+    jt, jf1, jf2 = st.columns([5, 1.7, 1.7])
+    with jt:
+        st.markdown('<h1 class="page-title">Ringkasan</h1>', unsafe_allow_html=True)
+    with jf1:
+        periode = st.selectbox("Periode", ["ALL"] + bulan_list[::-1], key="flt_periode", label_visibility="collapsed",
+                               format_func=lambda b: "Semua Periode" if b == "ALL" else nama_bulan_id(b))
+    with jf2:
+        seg = st.selectbox("Segmen", ["ALL"] + URUTAN_SEGMEN, key="flt_segmen", label_visibility="collapsed",
+                           format_func=lambda s: "Semua Segmen" if s == "ALL" else s)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    col_main, col_side = st.columns([2, 1])
-    with col_main:
+    tr_f = tr if periode == "ALL" else tr[tr["BULAN"] == periode]
+    rfm_f = rfm if seg == "ALL" else rfm[rfm["Segment_RFM"] == seg]
+    if tr_f.empty:
+        st.warning("Tidak ada transaksi pada periode ini.")
+        return
+
+    # ── Jalur KPI ──
+    acuan = bulan_list[-1] if periode == "ALL" else periode
+    i = bulan_list.index(acuan)
+    cur = _nilai_kpi(tr[tr["BULAN"] == acuan])
+    prev = _nilai_kpi(tr[tr["BULAN"] == bulan_list[i - 1]]) if i > 0 else None
+    delta = [_delta(c, p) for c, p in zip(cur, prev)] if prev else [None] * 4
+    total = _nilai_kpi(tr_f)
+    kpi_strip([("Total Revenue", format_rupiah_singkat(total[0]), "IDR", delta[0]),
+               ("Total Invoice", _id(total[1]), "inv", delta[1]),
+               ("Produk Terjual", _id(total[2]), "SKU", delta[2]),
+               ("Customer Aktif", _id(total[3]), "cust", delta[3])])
+    st.markdown(f'<div class="card-sub" style="margin:6px 0 14px 6px">Persentase membandingkan '
+                f'{nama_bulan_id(acuan)} dengan bulan sebelumnya.</div>', unsafe_allow_html=True)
+
+    # ── Baris 2: Laporan + Customer ──
+    c1, c2 = st.columns([2.05, 1])
+    with c1:
         with st.container(border=True):
-            st.markdown("### Tren Revenue Bulanan")
-            t = data["tren"].copy()
-            t["Revenue (Rp Juta)"] = t["Revenue"] / 1e6
-            fig = px.line(t, x="Bulan", y="Revenue (Rp Juta)", markers=True,
-                          color_discrete_sequence=["#EF4444"])
-            fig.update_traces(line_width=3, fill='tozeroy', fillcolor='rgba(239,68,68,0.1)')
-            st.plotly_chart(tema_plotly(fig), **LEBAR)
-    with col_side:
+            h1, h2 = st.columns([4, 1.3])
+            h1.markdown('<div class="card-title">Laporan</div>', unsafe_allow_html=True)
+            mode = h2.selectbox("Mode", ["Bulanan", "Mingguan"], key="mode_laporan", label_visibility="collapsed")
+            hasil = grafik_laporan(tr_f, mode)
+            if hasil is None:
+                st.caption("Data belum cukup untuk menampilkan tren.")
+            else:
+                fig, rev, inv = hasil
+                st.markdown(f'<div class="stat-row"><div><div class="stat-lbl">Revenue</div>'
+                            f'<div class="stat-val">{format_rupiah_singkat(rev)}</div></div>'
+                            f'<div><div class="stat-lbl">Invoice</div><div class="stat-val">{_id(inv)}</div></div></div>',
+                            unsafe_allow_html=True)
+                st.plotly_chart(fig, key="pc_laporan", config=CFG, **LEBAR)
+    with c2:
         with st.container(border=True):
-            st.markdown("### Sebaran Produk")
-            fig = px.scatter(rfm, x="Frequency", y="Monetary", color="Segment_RFM",
-                             color_discrete_map=WARNA_SEGMEN, hover_name="ITEM",
-                             category_orders={"Segment_RFM": URUTAN_SEGMEN})
-            fig.update_layout(showlegend=False)
-            st.plotly_chart(tema_plotly(fig), **LEBAR)
+            rc = data["rfm_customer"]
+            pakai_cust = (not rc.empty) and {"Frequency", "Monetary"}.issubset(rc.columns)
+            sumber = rc if pakai_cust else rfm
+            if seg != "ALL" and "Segment_RFM" in sumber.columns:
+                sumber = sumber[sumber["Segment_RFM"] == seg]
+            st.markdown(f'<span class="circle-btn">↗</span><div class="card-title">{"Customer" if pakai_cust else "Produk"}</div>',
+                        unsafe_allow_html=True)
+            fig_hex = grafik_hex(sumber)
+            if fig_hex is None:
+                st.caption("Data belum cukup.")
+            else:
+                st.plotly_chart(fig_hex, key="pc_hex", config=CFG, **LEBAR)
+            top3 = sumber["Segment_RFM"].value_counts().head(3) if "Segment_RFM" in sumber.columns else pd.Series(dtype=int)
+            wd = ["#1E40AF", "#3B82F6", "#BFDBFE"]
+            st.markdown('<div class="legend">' + "".join(
+                f'<div class="row"><span><span class="dot" style="background:{wd[j]}"></span>{k}</span>'
+                f'<span class="val">{_id(v)}</span></div>' for j, (k, v) in enumerate(top3.items())) + '</div>',
+                unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+
+    # ── Baris 3: Status Segmen · Penjualan per Hari · Ringkasan Mingguan ──
     b1, b2, b3 = st.columns(3)
     with b1:
         with st.container(border=True):
-            st.markdown("### Komposisi Segmen")
-            ring = rfm.groupby("Segment_RFM").size().rename("Jumlah_Produk").reset_index()
-            st.plotly_chart(donat(ring, "Segment_RFM", "Jumlah_Produk", WARNA_SEGMEN, URUTAN_SEGMEN), **LEBAR)
+            st.markdown('<span class="circle-btn">↗</span><div class="card-title">Status Segmen</div>', unsafe_allow_html=True)
+            st.markdown(html_status_segmen(rfm_f), unsafe_allow_html=True)
     with b2:
         with st.container(border=True):
-            st.markdown("### Top 5 Produk (Revenue)")
-            top5 = transaksi.groupby("ITEM")["HARGA_JUAL"].sum().nlargest(5).reset_index()
-            top5["Revenue (Rp Juta)"] = top5["HARGA_JUAL"] / 1e6
-            fig = px.bar(top5, x="ITEM", y="Revenue (Rp Juta)", color_discrete_sequence=["#3B82F6"])
-            fig.update_layout(xaxis_title=None, yaxis_title=None)
-            st.plotly_chart(tema_plotly(fig), **LEBAR)
+            porsi, hari_top, bars = html_okupansi(tr_f)
+            st.markdown('<span class="circle-btn">▢</span><div class="card-title">Penjualan per Hari</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="stat-lbl" style="margin-top:8px">Hari puncak: {hari_top}</div>'
+                        f'<div class="stat-val">{_id(porsi, 0)}%</div>' + bars, unsafe_allow_html=True)
     with b3:
         with st.container(border=True):
-            st.markdown("### Sorotan")
-            bulanan = transaksi.groupby("BULAN")["HARGA_JUAL"].sum()
-            n_champ = int((rfm["Segment_RFM"] == "Champion").sum())
-            st.markdown(f"**{format_rupiah(bulanan.max())}**")
-            st.caption(f"Penjualan tertinggi di bulan {nama_bulan_id(bulanan.idxmax())}")
-            st.markdown("<hr style='margin: 12px 0;'>", unsafe_allow_html=True)
-            st.markdown(f"**{n_champ} Produk**")
-            st.caption("Masuk segmen Champion (prioritas stok)")
+            fig_w, w_cur, w_prev, rentang = grafik_mingguan(tr_f)
+            d = _delta(w_cur, w_prev)
+            dh = "" if d is None else (f'<span class="delta {"up" if d >= 0 else "down"}" style="margin-left:6px">'
+                                       f'{"▲" if d >= 0 else "▼"} {_id(abs(d), 1)}%</span>')
+            st.markdown(f'<span class="card-sub" style="float:right;margin-top:3px">{rentang}</span>'
+                        '<div class="card-title">Ringkasan Mingguan</div>'
+                        f'<div style="margin:8px 0 2px 0"><span class="stat-val" style="font-size:26px">'
+                        f'{format_rupiah_singkat(w_cur)}</span>{dh}</div>', unsafe_allow_html=True)
+            st.plotly_chart(fig_w, key="pc_mingguan", config=CFG, **LEBAR)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -1165,7 +1377,7 @@ def halaman_peta_korelasi():
                         color_continuous_scale=["#3B82F6", "#FFFFFF", "#EF4444"])
         fig.update_layout(height=620)
         st.plotly_chart(tema_plotly(fig), **LEBAR)
-    pasangan = (corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool)).stack()
+    pasangan = (corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool)).stack().rename_axis(["Produk A", "Produk B"])
                 .sort_values(ascending=False).head(5).reset_index())
     pasangan.columns = ["Produk A", "Produk B", "Korelasi"]
     with st.container(border=True):
