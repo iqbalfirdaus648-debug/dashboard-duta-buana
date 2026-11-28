@@ -1,13 +1,10 @@
 """
 Dashboard Analisis Penjualan PT Duta Buana Perkasa
 ====================================================
-Tema: referensi "Exylon" — latar biru muda lembut, kartu putih membulat,
-navigasi pil di atas, aksen biru. Logika pipeline tidak diubah.
-
 Perubahan versi ini:
-  1. Sidebar ikon ramping (icon rail) ditambahkan di kiri.
-  2. Perbaikan halaman Segmentasi Customer (KeyError 'Segment_RFM'):
-     sheet RFM_Customer kini dinormalkan saat dimuat (siapkan_rfm_customer).
+  1. Navigasi pil di atas DIHAPUS.
+  2. Sidebar rapi bergaya kartu putih (logo, cari menu, menu berikon + label, profil).
+  3. Perbaikan halaman Segmentasi Customer (KeyError 'Segment_RFM').
 
 Jalankan:  streamlit run app.py
 Data    :  Dashboard_streamlit.xlsx (satu folder dengan app.py)
@@ -88,57 +85,88 @@ def apply_custom_theme():
             max-width: 1360px;
         }
 
-        /* ── Sidebar ikon ramping (icon rail) ── */
+        /* ══ SIDEBAR KARTU PUTIH ══ */
         section[data-testid="stSidebar"] {
-            width: 76px !important; min-width: 76px !important;
-            background: #0E2A3B; border-right: none;
+            width: 270px !important; min-width: 270px !important;
+            background: transparent !important; border-right: none !important;
         }
-        section[data-testid="stSidebar"] > div:first-child { width: 76px !important; padding-top: 0 !important; }
-        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 1rem .5rem !important; }
-        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 10px; align-items: center; }
-        section[data-testid="stSidebar"] [data-testid="stElementContainer"] {
-            display: flex; justify-content: center; width: 100%;
+        section[data-testid="stSidebar"] > div:first-child {
+            background: #FFFFFF;
+            margin: 14px 0 14px 14px;
+            width: calc(100% - 14px) !important;
+            height: calc(100vh - 28px) !important;
+            border-radius: 24px;
+            box-shadow: 0 1px 2px rgba(30,64,175,0.05), 0 18px 40px -16px rgba(37,99,235,0.22);
+            padding-top: 0 !important;
         }
+        section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { overflow-x: hidden; }
+        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 1.2rem 1rem 1rem 1rem !important; }
+        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 6px; }
+
+        /* Merek */
+        .brand { display: flex; align-items: center; gap: 12px; padding: 2px 4px 16px 4px; }
+        .brand-logo {
+            width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+            background: linear-gradient(135deg, #3B82F6, #1E40AF);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 16px -6px rgba(37,99,235,.6);
+        }
+        .brand-name { font-weight: 800; font-size: 16px; color: #0F172A; letter-spacing: -0.3px; line-height: 1.2; }
+        .brand-sub { font-size: 11px; color: #94A3B8; font-weight: 600; }
+
+        /* Kolom cari */
+        section[data-testid="stSidebar"] [data-baseweb="input"],
+        section[data-testid="stSidebar"] [data-baseweb="base-input"] {
+            background: #F3F7FF !important; border: none !important; border-radius: 12px !important;
+        }
+        section[data-testid="stSidebar"] input {
+            font-size: 13px !important; font-weight: 600 !important; color: #334155 !important;
+            padding: 10px 12px !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stTextInput"] { margin-bottom: 10px; }
+
+        .menu-label { font-size: 11px; font-weight: 700; color: #94A3B8; letter-spacing: .6px;
+                      text-transform: uppercase; margin: 6px 6px 4px 6px; }
+
+        /* Tombol menu */
+        section[data-testid="stSidebar"] .stButton { width: 100%; }
         section[data-testid="stSidebar"] .stButton > button {
-            width: 44px !important; height: 44px !important; min-height: 44px !important;
-            padding: 0 !important; margin: 0 auto; border: none !important;
-            border-radius: 12px !important; box-shadow: none !important;
-            background: transparent !important; color: #C7D6E0 !important;
-            display: flex; justify-content: center; align-items: center;
+            width: 100% !important; min-height: 44px; height: auto;
+            justify-content: flex-start !important; text-align: left;
+            gap: 12px; padding: 10px 14px !important;
+            border: none !important; border-radius: 12px !important;
+            background: transparent !important; color: #475569 !important;
+            box-shadow: none !important; font-size: 14px; font-weight: 600;
         }
-        section[data-testid="stSidebar"] .stButton > button p,
-        section[data-testid="stSidebar"] .stButton > button [data-testid="stMarkdownContainer"] {
-            display: none !important;
+        section[data-testid="stSidebar"] .stButton > button > div {
+            justify-content: flex-start !important; gap: 12px; width: 100%;
+        }
+        section[data-testid="stSidebar"] .stButton > button p {
+            font-size: 14px !important; font-weight: 600 !important; color: inherit !important;
+            margin: 0; text-align: left;
         }
         section[data-testid="stSidebar"] .stButton > button [data-testid="stIconMaterial"] {
-            font-size: 22px !important;
+            font-size: 21px !important; color: inherit !important;
         }
         section[data-testid="stSidebar"] .stButton > button:hover {
-            background: rgba(255,255,255,.09) !important; color: #FFFFFF !important;
+            background: #F3F7FF !important; color: #1E40AF !important;
         }
         section[data-testid="stSidebar"] .stButton > button[kind="primary"],
         section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
-            background: rgba(34,197,94,.18) !important; color: #22C55E !important;
+            background: #2563EB !important; color: #FFFFFF !important;
+            box-shadow: 0 10px 20px -8px rgba(37,99,235,.65) !important;
         }
-        .rail-logo { display: flex; justify-content: center; margin: 6px 0 18px; }
-        .rail-logo div {
-            width: 42px; height: 42px; border-radius: 14px;
-            background: linear-gradient(135deg, #22C55E, #16A34A);
-            color: #FFFFFF; font-weight: 800; font-size: 20px;
-            display: flex; align-items: center; justify-content: center;
+
+        /* Profil bawah */
+        .profil {
+            display: flex; align-items: center; gap: 10px; margin-top: 18px;
+            padding: 12px; border-radius: 14px; background: #F3F7FF;
         }
-        .rail-avatar {
-            position: fixed; left: 17px; bottom: 18px; z-index: 999;
-            width: 42px; height: 42px; border-radius: 50%;
-            background: #E7EEF3; color: #0E2A3B; font-weight: 800; font-size: 15px;
-            display: flex; align-items: center; justify-content: center;
-            border: 2px solid rgba(255,255,255,.35);
-        }
-        .rail-avatar::after {
-            content: ""; position: absolute; right: -1px; bottom: -1px;
-            width: 11px; height: 11px; border-radius: 50%;
-            background: #22C55E; border: 2px solid #0E2A3B;
-        }
+        .profil .av { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+                      background: linear-gradient(135deg, #60A5FA, #1E40AF); color: #fff;
+                      font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+        .profil .nm { font-size: 13px; font-weight: 700; color: #0F172A; line-height: 1.2; }
+        .profil .rl { font-size: 11px; color: #94A3B8; font-weight: 600; }
 
         /* ── Tipografi ── */
         h1, h2, h3, h4 { color: #0F172A !important; letter-spacing: -0.3px; }
@@ -160,9 +188,7 @@ def apply_custom_theme():
             box-shadow: 0 1px 2px rgba(30,64,175,0.04), 0 14px 34px -14px rgba(37,99,235,0.16) !important;
         }
 
-        /* ── Bilah atas ── */
-        .logo { display: flex; align-items: center; gap: 8px; height: 44px;
-                font-weight: 800; font-size: 18px; color: #0F172A; letter-spacing: -0.4px; }
+        /* ── Bilah atas (hanya jam + avatar) ── */
         .topright { display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 44px; }
         .jam { font-size: 12px; color: #64748B; font-weight: 600; display: flex; align-items: center; gap: 6px; }
         .avatar { width: 34px; height: 34px; border-radius: 50%;
@@ -170,22 +196,6 @@ def apply_custom_theme():
                   color: #fff; font-weight: 800; font-size: 13px;
                   display: flex; align-items: center; justify-content: center;
                   border: 2px solid #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
-
-        /* ── Navigasi pil (st.radio horizontal) ── */
-        div[data-testid="stRadio"] > div[role="radiogroup"] { gap: 4px; flex-wrap: wrap; align-items: center; }
-        div[data-testid="stRadio"] label[data-baseweb="radio"] {
-            background: transparent; border-radius: 999px; padding: 9px 16px; margin: 0; cursor: pointer;
-            transition: background .15s ease;
-        }
-        div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child { display: none !important; }
-        div[data-testid="stRadio"] label[data-baseweb="radio"] p {
-            font-size: 13px; font-weight: 600; color: #64748B; margin: 0;
-        }
-        div[data-testid="stRadio"] label[data-baseweb="radio"]:hover { background: rgba(37,99,235,0.07); }
-        div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
-            background: #2563EB; box-shadow: 0 6px 16px -4px rgba(37,99,235,0.55);
-        }
-        div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p { color: #FFFFFF; }
 
         /* ── Jalur KPI ── */
         .kpi-strip {
@@ -242,13 +252,14 @@ def apply_custom_theme():
                      padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
         .bar-lbl { margin-top: 8px; font-size: 11px; color: #94A3B8; text-align: center; font-weight: 600; }
 
-        /* ── Kontrol Streamlit ── */
-        .stButton > button, .stDownloadButton > button {
+        /* ── Kontrol Streamlit (area utama) ── */
+        section.main .stButton > button, .stDownloadButton > button,
+        [data-testid="stMain"] .stButton > button {
             background: #2563EB; color: #fff; border: none; border-radius: 999px;
             font-weight: 700; font-size: 13px; padding: 9px 22px;
             box-shadow: 0 8px 18px -8px rgba(37,99,235,0.7);
         }
-        .stButton > button:hover { background: #1D4ED8; color: #fff; }
+        [data-testid="stMain"] .stButton > button:hover { background: #1D4ED8; color: #fff; }
         [data-baseweb="select"] > div {
             background: #FFFFFF !important; border: 1px solid #E6EDF7 !important;
             border-radius: 999px !important; min-height: 38px; font-size: 13px; font-weight: 600;
@@ -857,7 +868,7 @@ def simpan_ke_excel(hasil, path=DATA_PATH):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 3 — KONFIGURASI HALAMAN, BILAH ATAS & NAVIGASI
+# BAGIAN 3 — KONFIGURASI HALAMAN, SIDEBAR & BILAH ATAS
 # ════════════════════════════════════════════════════════════════
 
 st.set_page_config(page_title="Dashboard PT Duta Buana Perkasa", page_icon="🔷",
@@ -870,7 +881,7 @@ MENU = ["Ringkasan", "Segmentasi Produk", "Segmentasi Customer", "Pola Beli",
 
 LABEL_NAV = {"Ringkasan": "Dashboard", "Segmentasi Produk": "Produk", "Segmentasi Customer": "Customer",
              "Pola Beli": "Pola Beli", "Product Recommender": "Rekomendasi", "Simulasi Bundling": "Bundling",
-             "Peta Korelasi": "Korelasi", "Kalkulator Keranjang": "Keranjang", "Upload Data": "Upload"}
+             "Peta Korelasi": "Korelasi", "Kalkulator Keranjang": "Keranjang", "Upload Data": "Upload Data"}
 
 # Ikon sidebar (Material Symbols; emoji sebagai cadangan untuk Streamlit lama)
 IKON_RAIL = {"Ringkasan": ":material/home:", "Segmentasi Produk": ":material/inventory_2:",
@@ -882,47 +893,63 @@ IKON_EMOJI = {"Ringkasan": "🏠", "Segmentasi Produk": "📦", "Segmentasi Cust
               "Product Recommender": "⭐", "Simulasi Bundling": "🧩", "Peta Korelasi": "🔗",
               "Kalkulator Keranjang": "🛒", "Upload Data": "📤"}
 
-_LOGO_SVG = ('<svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="#2563EB" stroke-width="3.2" '
+_LOGO_SVG = ('<svg width="22" height="18" viewBox="0 0 24 18" fill="none" stroke="#FFFFFF" stroke-width="3.2" '
              'stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/><path d="M13 2l7 7-7 7"/></svg>')
 _JAM_SVG = ('<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2" '
             'stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
 
-
-def render_topbar():
-    s = datetime.now()
-    teks = f"{HARI_PANJANG[s.weekday()]}, {s.day} {NAMA_BULAN[s.month - 1][:3]} {s.year} · {s:%H.%M}"
-    c1, c2, c3 = st.columns([1.7, 7.4, 2.9])
-    with c1:
-        st.markdown(f'<div class="logo">{_LOGO_SVG}Duta Buana</div>', unsafe_allow_html=True)
-    with c2:
-        pilih = st.radio("Navigasi", MENU, key="halaman_aktif", horizontal=True,
-                         label_visibility="collapsed", format_func=lambda m: LABEL_NAV[m])
-    with c3:
-        st.markdown(f'<div class="topright"><span class="jam">{_JAM_SVG}{teks}</span>'
-                    '<div class="avatar">D</div></div>', unsafe_allow_html=True)
-    return pilih
+st.session_state.setdefault("halaman_aktif", "Ringkasan")
 
 
 def _pindah_halaman(nama):
-    """Dipanggil tombol sidebar; menyamakan pilihan dengan navigasi pil di atas."""
+    """Dipanggil tombol sidebar untuk berpindah halaman."""
     st.session_state["halaman_aktif"] = nama
 
 
-def render_sidebar(aktif):
-    """Sidebar ikon ramping: logo di atas, ikon menu, avatar di bawah."""
+def render_sidebar():
+    """Sidebar kartu putih: merek, cari menu, daftar menu berikon + label, profil."""
     pakai_material = _VER_ST >= (1, 37)
+    aktif = st.session_state["halaman_aktif"]
     with st.sidebar:
-        st.markdown('<div class="rail-logo"><div>D</div></div>', unsafe_allow_html=True)
-        for nama in MENU:
+        st.markdown(
+            f'<div class="brand"><div class="brand-logo">{_LOGO_SVG}</div>'
+            '<div><div class="brand-name">Duta Buana</div>'
+            '<div class="brand-sub">Dashboard Penjualan</div></div></div>',
+            unsafe_allow_html=True)
+        kata = st.text_input("Cari", key="cari_menu", placeholder="Cari menu...",
+                             label_visibility="collapsed")
+        st.markdown('<div class="menu-label">Menu</div>', unsafe_allow_html=True)
+
+        tampil = [m for m in MENU if kata.strip().lower() in LABEL_NAV[m].lower() or m == aktif and not kata.strip()]
+        if kata.strip():
+            tampil = [m for m in MENU if kata.strip().lower() in LABEL_NAV[m].lower()]
+        else:
+            tampil = MENU
+        for nama in tampil:
             ikon = IKON_RAIL[nama] if pakai_material else IKON_EMOJI[nama]
-            st.button(LABEL_NAV[nama], icon=ikon, key=f"nav_{nama}", help=LABEL_NAV[nama],
+            st.button(LABEL_NAV[nama], icon=ikon, key=f"nav_{nama}",
                       type="primary" if nama == aktif else "secondary",
                       on_click=_pindah_halaman, args=(nama,))
-        st.markdown('<div class="rail-avatar">D</div>', unsafe_allow_html=True)
+        if not tampil:
+            st.caption("Menu tidak ditemukan.")
+
+        st.markdown(
+            '<div class="profil"><div class="av">D</div>'
+            '<div><div class="nm">PT Duta Buana</div><div class="rl">Perkasa · Admin</div></div></div>',
+            unsafe_allow_html=True)
+    return st.session_state["halaman_aktif"]
 
 
-halaman = render_topbar()
-render_sidebar(halaman)
+def render_topbar():
+    """Bilah atas sederhana: hanya tanggal/jam dan avatar (navigasi ada di sidebar)."""
+    s = datetime.now()
+    teks = f"{HARI_PANJANG[s.weekday()]}, {s.day} {NAMA_BULAN[s.month - 1][:3]} {s.year} · {s:%H.%M}"
+    st.markdown(f'<div class="topright"><span class="jam">{_JAM_SVG}{teks}</span>'
+                '<div class="avatar">D</div></div>', unsafe_allow_html=True)
+
+
+halaman = render_sidebar()
+render_topbar()
 
 
 def judul_halaman(teks, sub=None):
@@ -950,7 +977,7 @@ def _silhouette_label(rfm):
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 4 — RINGKASAN (LAYOUT REFERENSI)
+# BAGIAN 4 — RINGKASAN
 # ════════════════════════════════════════════════════════════════
 
 def _nilai_kpi(d):
@@ -990,7 +1017,7 @@ def _halus(idx, y, xs):
 
 
 def grafik_laporan(tr, mode):
-    """Dua kurva bergelombang dengan area titik-titik di antaranya (gaya referensi)."""
+    """Dua kurva bergelombang dengan area titik-titik di antaranya."""
     kunci = tr["TANGGAL"].dt.to_period("W" if mode == "Mingguan" else "M").dt.start_time
     g = tr.groupby(kunci).agg(Revenue=("HARGA_JUAL", "sum"), Invoice=("NO_INVOICE", "nunique")).reset_index()
     g.columns = ["Mulai", "Revenue", "Invoice"]
@@ -1050,7 +1077,7 @@ def grafik_laporan(tr, mode):
 
 
 def grafik_hex(df):
-    """Hex-bin ala referensi: gumpalan biru di tengah, memudar ke tepi."""
+    """Hex-bin: gumpalan biru di tengah, memudar ke tepi."""
     if df is None or len(df) < 3:
         return None
     x = np.log1p(df["Frequency"].astype(float).clip(lower=0))
