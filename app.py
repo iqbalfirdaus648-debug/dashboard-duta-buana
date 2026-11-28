@@ -4,6 +4,11 @@ Dashboard Analisis Penjualan PT Duta Buana Perkasa
 Tema: referensi "Exylon" — latar biru muda lembut, kartu putih membulat,
 navigasi pil di atas, aksen biru. Logika pipeline tidak diubah.
 
+Perubahan versi ini:
+  1. Sidebar ikon ramping (icon rail) ditambahkan di kiri.
+  2. Perbaikan halaman Segmentasi Customer (KeyError 'Segment_RFM'):
+     sheet RFM_Customer kini dinormalkan saat dimuat (siapkan_rfm_customer).
+
 Jalankan:  streamlit run app.py
 Data    :  Dashboard_streamlit.xlsx (satu folder dengan app.py)
 """
@@ -76,11 +81,63 @@ def apply_custom_theme():
                 #F4F8FD;
         }
         #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
-        section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
-        [data-testid="collapsedControl"], [data-testid="stSidebarNav"] { display: none !important; }
+        [data-testid="stSidebarNav"], [data-testid="stSidebarCollapseButton"],
+        [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display: none !important; }
         .block-container {
             padding: 1.3rem 2.4rem 2.5rem 2.4rem !important;
             max-width: 1360px;
+        }
+
+        /* ── Sidebar ikon ramping (icon rail) ── */
+        section[data-testid="stSidebar"] {
+            width: 76px !important; min-width: 76px !important;
+            background: #0E2A3B; border-right: none;
+        }
+        section[data-testid="stSidebar"] > div:first-child { width: 76px !important; padding-top: 0 !important; }
+        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 1rem .5rem !important; }
+        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 10px; align-items: center; }
+        section[data-testid="stSidebar"] [data-testid="stElementContainer"] {
+            display: flex; justify-content: center; width: 100%;
+        }
+        section[data-testid="stSidebar"] .stButton > button {
+            width: 44px !important; height: 44px !important; min-height: 44px !important;
+            padding: 0 !important; margin: 0 auto; border: none !important;
+            border-radius: 12px !important; box-shadow: none !important;
+            background: transparent !important; color: #C7D6E0 !important;
+            display: flex; justify-content: center; align-items: center;
+        }
+        section[data-testid="stSidebar"] .stButton > button p,
+        section[data-testid="stSidebar"] .stButton > button [data-testid="stMarkdownContainer"] {
+            display: none !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button [data-testid="stIconMaterial"] {
+            font-size: 22px !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button:hover {
+            background: rgba(255,255,255,.09) !important; color: #FFFFFF !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button[kind="primary"],
+        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
+            background: rgba(34,197,94,.18) !important; color: #22C55E !important;
+        }
+        .rail-logo { display: flex; justify-content: center; margin: 6px 0 18px; }
+        .rail-logo div {
+            width: 42px; height: 42px; border-radius: 14px;
+            background: linear-gradient(135deg, #22C55E, #16A34A);
+            color: #FFFFFF; font-weight: 800; font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .rail-avatar {
+            position: fixed; left: 17px; bottom: 18px; z-index: 999;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: #E7EEF3; color: #0E2A3B; font-weight: 800; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid rgba(255,255,255,.35);
+        }
+        .rail-avatar::after {
+            content: ""; position: absolute; right: -1px; bottom: -1px;
+            width: 11px; height: 11px; border-radius: 50%;
+            background: #22C55E; border: 2px solid #0E2A3B;
         }
 
         /* ── Tipografi ── */
@@ -129,13 +186,6 @@ def apply_custom_theme():
             background: #2563EB; box-shadow: 0 6px 16px -4px rgba(37,99,235,0.55);
         }
         div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p { color: #FFFFFF; }
-
-        /* ── Rel ikon kiri (dekoratif) ── */
-        .rail { position: fixed; left: 14px; top: 46%; transform: translateY(-50%);
-                display: flex; flex-direction: column; gap: 18px; z-index: 5; }
-        .rail span { color: #94A3B8; font-size: 13px; line-height: 1; }
-        .rail span.on { color: #EF4444; }
-        @media (max-width: 1280px) { .rail { display: none; } }
 
         /* ── Jalur KPI ── */
         .kpi-strip {
@@ -444,11 +494,79 @@ def _versi_data():
         return 0
 
 
+def siapkan_rfm_customer(rc):
+    """
+    PERBAIKAN halaman Customer (KeyError 'Segment_RFM').
+    Menyamakan sheet RFM_Customer dengan kolom yang dibutuhkan halaman Customer:
+    Recency, Frequency, Monetary, RFM_Score, R/F/M_Score, Segment_RFM.
+    - Nama kolom yang beda penulisan (mis. 'Segmen_RFM', 'segment') diganti ke nama baku.
+    - Skor RFM dan segmen dihitung ulang bila kolomnya tidak ada / labelnya tidak dikenal.
+    Mengembalikan DataFrame kosong bila Recency/Frequency/Monetary tidak tersedia.
+    """
+    if rc is None or rc.empty:
+        return pd.DataFrame()
+    d = rc.copy()
+    d.columns = [str(c).strip() for c in d.columns]
+    peta = {c.lower().replace(" ", "_"): c for c in d.columns}
+    alias = {
+        "Recency": ["recency"], "Frequency": ["frequency"], "Monetary": ["monetary"],
+        "R_Score": ["r_score", "skor_r"], "F_Score": ["f_score", "skor_f"], "M_Score": ["m_score", "skor_m"],
+        "RFM_Score": ["rfm_score", "skor_rfm", "total_skor", "total_score"],
+        "Segment_RFM": ["segment_rfm", "segmen_rfm", "rfm_segment", "segment", "segmen"],
+        "Segment_Cluster": ["segment_cluster", "segmen_cluster", "segment_klaster",
+                            "segmen_klaster", "klaster", "cluster_segment"],
+        "Peringkat_Cluster": ["peringkat_cluster", "peringkat_klaster"],
+        "NAMA_CUSTOMER": ["nama_customer", "customer_name", "nama_pelanggan", "nama"],
+        "NO_CUSTOMER": ["no_customer", "kode_customer", "id_customer", "customer_id"],
+    }
+    for baku, varian in alias.items():
+        if baku in d.columns:
+            continue
+        for v in varian:
+            if v in peta and peta[v] in d.columns:
+                d = d.rename(columns={peta[v]: baku})
+                break
+
+    if not set(FEATS_KMEANS).issubset(d.columns):
+        return pd.DataFrame()
+    for k in FEATS_KMEANS:
+        d[k] = pd.to_numeric(d[k], errors="coerce")
+    d = d.dropna(subset=FEATS_KMEANS).reset_index(drop=True)
+    if len(d) < 5:
+        return pd.DataFrame()
+
+    try:
+        if "RFM_Score" not in d.columns:
+            d = hitung_skor_rfm(d)
+        else:
+            d["RFM_Score"] = pd.to_numeric(d["RFM_Score"], errors="coerce")
+            d = d.dropna(subset=["RFM_Score"]).reset_index(drop=True)
+            for kol, k, tinggi in [("R_Score", "Recency", False),
+                                   ("F_Score", "Frequency", True),
+                                   ("M_Score", "Monetary", True)]:
+                if kol not in d.columns:
+                    d[kol] = beri_skor(d[k], tinggi)
+        if "Segment_RFM" not in d.columns or not d["Segment_RFM"].isin(URUTAN_SEGMEN).all():
+            d["Segment_RFM"] = d["RFM_Score"].apply(rfm_segment)
+    except Exception:
+        return pd.DataFrame()
+    return d
+
+
 @st.cache_data
 def load_data(versi_file=None):
     xls = pd.ExcelFile(DATA_PATH)
     kpi_raw = pd.read_excel(xls, "KPI_Dashboard")
     kpi = dict(zip(kpi_raw["Metric"], kpi_raw["Value"]))
+
+    # RFM_Customer dinormalkan agar halaman Customer tidak KeyError
+    rfm_customer = siapkan_rfm_customer(_baca_opsional(xls, "RFM_Customer"))
+    if not rfm_customer.empty and not {"Segment_Cluster", "Peringkat_Cluster"}.issubset(rfm_customer.columns):
+        try:
+            rfm_customer = hitung_klaster(rfm_customer)[0]
+        except Exception:
+            pass
+
     return {
         "transaksi": pd.read_excel(xls, "Transaksi_Bersih"),
         "rfm": pd.read_excel(xls, "RFM_Produk"),
@@ -456,7 +574,7 @@ def load_data(versi_file=None):
         "cluster_profile": pd.read_excel(xls, "Cluster_Profile"),
         "rules": pd.read_excel(xls, "Association_Rules"),
         "tren": pd.read_excel(xls, "Tren_Bulanan"),
-        "rfm_customer": _baca_opsional(xls, "RFM_Customer"),
+        "rfm_customer": rfm_customer,
         "crosstab_rfm_km": _baca_opsional(xls, "Crosstab_RFM_KMeans", index_col=0),
         "interval_rfm": _baca_opsional(xls, "Interval_RFM"),
         "interval_rfm_cust": _baca_opsional(xls, "Interval_RFM_Customer"),
@@ -743,7 +861,7 @@ def simpan_ke_excel(hasil, path=DATA_PATH):
 # ════════════════════════════════════════════════════════════════
 
 st.set_page_config(page_title="Dashboard PT Duta Buana Perkasa", page_icon="🔷",
-                   layout="wide", initial_sidebar_state="collapsed")
+                   layout="wide", initial_sidebar_state="expanded")
 apply_custom_theme()
 
 MENU = ["Ringkasan", "Segmentasi Produk", "Segmentasi Customer", "Pola Beli",
@@ -753,6 +871,16 @@ MENU = ["Ringkasan", "Segmentasi Produk", "Segmentasi Customer", "Pola Beli",
 LABEL_NAV = {"Ringkasan": "Dashboard", "Segmentasi Produk": "Produk", "Segmentasi Customer": "Customer",
              "Pola Beli": "Pola Beli", "Product Recommender": "Rekomendasi", "Simulasi Bundling": "Bundling",
              "Peta Korelasi": "Korelasi", "Kalkulator Keranjang": "Keranjang", "Upload Data": "Upload"}
+
+# Ikon sidebar (Material Symbols; emoji sebagai cadangan untuk Streamlit lama)
+IKON_RAIL = {"Ringkasan": ":material/home:", "Segmentasi Produk": ":material/inventory_2:",
+             "Segmentasi Customer": ":material/group:", "Pola Beli": ":material/insights:",
+             "Product Recommender": ":material/star:", "Simulasi Bundling": ":material/layers:",
+             "Peta Korelasi": ":material/scatter_plot:", "Kalkulator Keranjang": ":material/shopping_cart:",
+             "Upload Data": ":material/upload_file:"}
+IKON_EMOJI = {"Ringkasan": "🏠", "Segmentasi Produk": "📦", "Segmentasi Customer": "👥", "Pola Beli": "📈",
+              "Product Recommender": "⭐", "Simulasi Bundling": "🧩", "Peta Korelasi": "🔗",
+              "Kalkulator Keranjang": "🛒", "Upload Data": "📤"}
 
 _LOGO_SVG = ('<svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="#2563EB" stroke-width="3.2" '
              'stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/><path d="M13 2l7 7-7 7"/></svg>')
@@ -765,9 +893,7 @@ def render_topbar():
     teks = f"{HARI_PANJANG[s.weekday()]}, {s.day} {NAMA_BULAN[s.month - 1][:3]} {s.year} · {s:%H.%M}"
     c1, c2, c3 = st.columns([1.7, 7.4, 2.9])
     with c1:
-        st.markdown(f'<div class="logo">{_LOGO_SVG}Duta Buana</div>'
-                    '<div class="rail"><span>▣</span><span class="on">●</span><span>○</span><span>◌</span><span>◍</span></div>',
-                    unsafe_allow_html=True)
+        st.markdown(f'<div class="logo">{_LOGO_SVG}Duta Buana</div>', unsafe_allow_html=True)
     with c2:
         pilih = st.radio("Navigasi", MENU, key="halaman_aktif", horizontal=True,
                          label_visibility="collapsed", format_func=lambda m: LABEL_NAV[m])
@@ -777,7 +903,26 @@ def render_topbar():
     return pilih
 
 
+def _pindah_halaman(nama):
+    """Dipanggil tombol sidebar; menyamakan pilihan dengan navigasi pil di atas."""
+    st.session_state["halaman_aktif"] = nama
+
+
+def render_sidebar(aktif):
+    """Sidebar ikon ramping: logo di atas, ikon menu, avatar di bawah."""
+    pakai_material = _VER_ST >= (1, 37)
+    with st.sidebar:
+        st.markdown('<div class="rail-logo"><div>D</div></div>', unsafe_allow_html=True)
+        for nama in MENU:
+            ikon = IKON_RAIL[nama] if pakai_material else IKON_EMOJI[nama]
+            st.button(LABEL_NAV[nama], icon=ikon, key=f"nav_{nama}", help=LABEL_NAV[nama],
+                      type="primary" if nama == aktif else "secondary",
+                      on_click=_pindah_halaman, args=(nama,))
+        st.markdown('<div class="rail-avatar">D</div>', unsafe_allow_html=True)
+
+
 halaman = render_topbar()
+render_sidebar(halaman)
 
 
 def judul_halaman(teks, sub=None):
@@ -791,6 +936,17 @@ def _data():
 
 def _urut_segmen(rfm):
     return [s for s in URUTAN_SEGMEN if s in set(rfm["Segment_RFM"])]
+
+
+def _silhouette_label(rfm):
+    """Silhouette untuk klaster yang sudah ada pada data (dipakai halaman Customer)."""
+    try:
+        X = rfm[FEATS_KMEANS].astype(float)
+        Xs = QuantileTransformer(n_quantiles=min(200, len(rfm)), output_distribution='normal',
+                                 random_state=42).fit_transform(X)
+        return float(silhouette_score(Xs, rfm["Segment_Cluster"]))
+    except Exception:
+        return None
 
 
 # ════════════════════════════════════════════════════════════════
@@ -1148,16 +1304,18 @@ def _blok_rfm(rfm, label_entitas, kolom_nama):
                      hide_index=True, **LEBAR)
 
 
-def _blok_klaster(data, rfm, kolom_nama, crosstab):
+def _blok_klaster(data, rfm, kolom_nama, crosstab, label="produk", sil="kpi"):
     if "Segment_Cluster" not in rfm.columns:
         info_box("Hasil K-Means belum tersedia pada data ini.")
         return
     k = data["kpi"]
+    nilai_sil = k["silhouette"] if isinstance(sil, str) else sil
+    teks_sil = "-" if nilai_sil is None else f"{nilai_sil:.3f}".replace(".", ",")
     m1, m2, m3 = st.columns(3)
     with m1:
         with st.container(border=True): st.metric("Jumlah Klaster (K)", rfm["Segment_Cluster"].nunique())
     with m2:
-        with st.container(border=True): st.metric("Silhouette (produk)", f"{k['silhouette']:.3f}".replace(".", ","))
+        with st.container(border=True): st.metric(f"Silhouette ({label})", teks_sil)
     with m3:
         with st.container(border=True): st.metric("Jumlah Data", _id(len(rfm)))
 
@@ -1223,21 +1381,28 @@ def halaman_segmentasi_produk():
 
 
 # ════════════════════════════════════════════════════════════════
-# BAGIAN 6 — SEGMENTASI CUSTOMER
+# BAGIAN 6 — SEGMENTASI CUSTOMER  (DIPERBAIKI)
 # ════════════════════════════════════════════════════════════════
 
 def halaman_segmentasi_customer():
     judul_halaman("Segmentasi Customer", "Segmentasi pelanggan berdasarkan Recency, Frequency, Monetary.")
     data = _data(); rc = data["rfm_customer"]
     if rc.empty:
-        info_box("Sheet <b>RFM_Customer</b> tidak ditemukan. Unggah ulang data lewat menu Upload Data.")
+        info_box("Data <b>RFM_Customer</b> tidak ditemukan atau kolom Recency, Frequency, Monetary tidak lengkap. "
+                 "Unggah ulang data lewat menu Upload Data.")
         return
     kolom_nama = "NAMA_CUSTOMER" if "NAMA_CUSTOMER" in rc.columns else rc.columns[0]
+
+    crosstab_c = None
+    if "Segment_Cluster" in rc.columns:
+        crosstab_c = (pd.crosstab(rc["Segment_RFM"], rc["Segment_Cluster"])
+                      .reindex([s for s in URUTAN_SEGMEN if s in set(rc["Segment_RFM"])]))
+
     t1, t2 = st.tabs(["Segmentasi RFM", "Klaster K-Means"])
     with t1:
         _blok_rfm(rc, "Customer", kolom_nama)
     with t2:
-        _blok_klaster(data, rc, kolom_nama, None)
+        _blok_klaster(data, rc, kolom_nama, crosstab_c, "customer", _silhouette_label(rc))
 
 
 # ════════════════════════════════════════════════════════════════
