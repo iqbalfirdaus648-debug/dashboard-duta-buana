@@ -935,7 +935,7 @@ def render_sidebar():
 
         st.markdown(
             '<div class="profil"><div class="av">D</div>'
-            '<div><div class="nm">PT Duta Buana</div><div class="rl">Perkasa · Admin</div></div></div>',
+            '<div><div class="nm">PT Duta Buana</div><div class="rl">Perkasa · A</div></div></div>',
             unsafe_allow_html=True)
     return st.session_state["halaman_aktif"]
 
